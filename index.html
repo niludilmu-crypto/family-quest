@@ -143,6 +143,14 @@ input::placeholder{color:var(--mut)}
 @keyframes shine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.ch *,.arch::after,.bar i::after{animation:none!important}}
 @media(max-width:420px){.pet{grid-template-columns:128px minmax(0,1fr);gap:10px}.arch{width:128px;height:156px}.petstage svg.ch{width:122px;height:122px;left:3px}}
+.pet.pimg{grid-template-columns:minmax(0,1fr)!important}
+.pet.pimg .arch{width:100%!important;max-width:440px;height:auto!important;aspect-ratio:1/1;margin:0 auto;border-radius:22px;overflow:hidden}
+.pet.pimg .arch::before,.pet.pimg .arch::after{display:none}
+.pet.pimg .petstage svg.ch{left:0!important;bottom:0!important;width:100%!important;height:100%!important}
+.chimg .ch-hop{animation:none}
+.petpick .mini svg.chimg{border-radius:12px}
+.av2 svg.chimg{border-radius:50%}
+.petpick{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important}
 </style></head><body>
 <header><div><div><h1 id="ttl">Семейные квесты</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -260,7 +268,11 @@ function mouth(mood,y){
  const w=mood===3?18:14,h=mood===3?20:15;
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
-function charSVG(t,st,mood,o){o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
+const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1};let pimgN=0;
+function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(3,st))+2;
+ const acc=(eq.hat?'<text x="100" y="46" font-size="46" text-anchor="middle">'+eq.hat+'</text>':'')+(eq.face?'<text x="100" y="96" font-size="34" text-anchor="middle">'+eq.face+'</text>':'')+(eq.fx?'<text class="ch-star" x="172" y="40" font-size="30" text-anchor="middle">'+eq.fx+'</text>':'');
+ return '<svg viewBox="0 0 200 200" class="ch chimg" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="200" height="200" rx="'+(big?22:30)+'"/></clipPath></defs><g class="ch-hop"><image href="img/'+t+'-'+n+(big?'':'-s')+'.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/></g>'+acc+'</svg>'}
+function charSVG(t,st,mood,o){if(PIMG[t])return imgSVG(t,st,o);o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
  const H=88; // head centre y
  if((t==='dragon'||t==='eagle')&&st===0){ // egg with peeking eyes
   const egg='<path d="M100 60 C 132 60 150 110 150 140 C 150 172 128 186 100 186 C 72 186 50 172 50 140 C 50 110 68 60 100 60 Z" fill="'+(t==='dragon'?'#F4F1E6':'#FFF7E8')+'"/>'+
@@ -330,7 +342,7 @@ en:{petH:'Your companion',choose:'Choose a companion. It grows as you complete q
  badgesH:'Badges',shopH:'Gem shop',owned:'Owned',wear:'Wear',off:'Take off',buy:'Buy',noGems:'Not enough gems',bought:'Bought!',
  lvUp:'Level up!',newBadge:'New badge!',away:'While you were away:',tap:'Tap to close',sound:'Sound',xpWeek:'XP this week',evolve:'Your companion has grown!'}};
 const G=()=>GS[(S&&S.lang)||'ru']||GS.ru;
-const PETS={dragon:{ru:'Дракон',en:'Dragon',s:['🥚','🦎','🐲','🐉']},wolf:{ru:'Волк',en:'Wolf',s:['🐾','🐕','🐺','🐺']},eagle:{ru:'Орёл',en:'Eagle',s:['🥚','🐣','🐦','🦅']},lion:{ru:'Лев',en:'Lion',s:['🐾','🐱','🐯','🦁']},hero:{ru:'Герой',en:'Hero',s:['👦','🤺','🥷','🦸']}};
+const PETS={dragon:{ru:'Дракон',en:'Dragon',s:['🥚','🦎','🐲','🐉']},wolf:{ru:'Волк',en:'Wolf',s:['🐾','🐕','🐺','🐺']},llama:{ru:'Лама',en:'Llama',s:['🦙','🦙','🦙','🦙']},bunny:{ru:'Зайчик',en:'Bunny',s:['🐰','🐰','🐇','🐇']},panther:{ru:'Пантера',en:'Panther',s:['🐾','🐈‍⬛','🐆','🐆']},elephant:{ru:'Слонёнок',en:'Elephant',s:['🐘','🐘','🐘','🐘']},deer:{ru:'Оленёнок',en:'Deer',s:['🦌','🦌','🦌','🦌']},mouse:{ru:'Мышонок',en:'Mouse',s:['🐭','🐭','🐁','🐁']},eagle:{ru:'Орёл',en:'Eagle',s:['🥚','🐣','🐦','🦅']},lion:{ru:'Лев',en:'Lion',s:['🐾','🐱','🐯','🦁']},hero:{ru:'Герой',en:'Hero',s:['👦','🤺','🥷','🦸']}};
 const stageOf=L=>L<3?0:L<6?1:L<10?2:3;
 const TEAM_GOAL=1500,TEAMB=50;
 const dby=()=>{const d=new Date();d.setDate(d.getDate()-2);return ds(d)};
@@ -374,7 +386,7 @@ function petCard(k,own){const g=G(),w=W();
  const L=lvl(k.xp),st=stageOf(L),P=PETS[k.pet.t]||PETS.dragon,dn=doneToday(k),tot=k.tasks.length,mi=dn===0?0:dn>=tot?3:dn/tot>=.5?2:1;
  const eq=k.eq||{}
  const em=id=>id&&shopItem(id)?shopItem(id).e:'';
- let h='<section class="pet"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
+ let h='<section class="pet'+(PIMG[k.pet.t]?' pimg':'')+'"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
  h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+g.mood[mi]+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div></div></section>';
  if(own){const need=Math.max(0,3-dn);
   h+='<div class="row chest"><p>🎁 '+g.chest+'<small>'+(k.chest===today()?g.chestDone:need?f(g.chestLock,need):'')+'</small></p>'+(k.chest!==today()&&!need&&sel===myKid()?'<button class="acc wobble" data-a="chest">'+g.chestOpen+'</button>':'')+'</div>'}
