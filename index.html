@@ -247,9 +247,12 @@ const CH={
  eagle:{m:'#A8652E',d:'#7A4519',b:'#FFF7E8',a:'#F5B300'},
  lion:{m:'#F0A33A',d:'#C27A1C',b:'#FFE7BD',a:'#B4521C'},
  hero:{m:'#1E5BB8',d:'#163F82',b:'#E9B48C',a:'#F5B300'}};
+const EYE={dragon:'#F2B807',wolf:'#5EC8FF',eagle:'#FFB020',lion:'#E8821E',hero:'#8A5A2B'};let curT='dragon';
+const mixB=(h,p)=>{const n=parseInt(h.slice(1),16),f=x=>Math.round(x*(1-p));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
+const mixW=(h,p)=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=x=>Math.round(x+(255-x)*p);return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
 function eyes(mood,y,gap,big){const r=big?14:12,ry=big?16:14;
  if(mood===0)return '<path d="M'+(100-gap-11)+' '+y+' q11 9 22 0 M'+(100+gap-11)+' '+y+' q11 9 22 0" stroke="#22263a" stroke-width="5" fill="none" stroke-linecap="round"/>';
- const e=x=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+ry+'" fill="#fff"/><circle cx="'+(x+1)+'" cy="'+(y+3)+'" r="'+(big?8:7)+'" fill="#22263a"/><circle cx="'+(x+4)+'" cy="'+(y-1)+'" r="3" fill="#fff"/>';
+ const R=big?15:13,e=x=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+(R+2)+'" ry="'+(R+3)+'" fill="#fff"/><circle cx="'+x+'" cy="'+(y+1)+'" r="'+R+'" fill="'+EYE[curT]+'"/><circle cx="'+x+'" cy="'+(y+1)+'" r="'+(R-3)+'" fill="url(#iris)"/><ellipse cx="'+(x+R*.38)+'" cy="'+(y-R*.38)+'" rx="'+(R*.36)+'" ry="'+(R*.3)+'" fill="#fff"/><circle cx="'+(x-R*.42)+'" cy="'+(y+R*.45)+'" r="'+(R*.15)+'" fill="#fff" opacity=".85"/>';
  return '<g class="ch-eyes" style="transform-origin:100px '+y+'px">'+e(100-gap)+e(100+gap)+'</g>'}
 function mouth(mood,y){
  if(mood===0)return '<ellipse cx="100" cy="'+(y+2)+'" rx="5" ry="4" fill="#22263a" opacity=".7"/>';
@@ -257,7 +260,7 @@ function mouth(mood,y){
  const w=mood===3?18:14,h=mood===3?20:15;
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
-function charSVG(t,st,mood,o){o=o||{};const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
+function charSVG(t,st,mood,o){o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
  const H=88; // head centre y
  if((t==='dragon'||t==='eagle')&&st===0){ // egg with peeking eyes
   const egg='<path d="M100 60 C 132 60 150 110 150 140 C 150 172 128 186 100 186 C 72 186 50 172 50 140 C 50 110 68 60 100 60 Z" fill="'+(t==='dragon'?'#F4F1E6':'#FFF7E8')+'"/>'+
@@ -293,13 +296,21 @@ function charSVG(t,st,mood,o){o=o||{};const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][
  else if(t==='eagle'){face+=eyes(mood,H-4,18,big)+'<path d="M88 '+(H+12)+' Q100 '+(H+6)+' 112 '+(H+12)+' Q110 '+(H+30)+' 100 '+(H+36)+' Q90 '+(H+30)+' 88 '+(H+12)+' Z" fill="'+c.a+'" stroke="'+c.a+'" stroke-width="4" stroke-linejoin="round"/>'+(mood>=2?'<path d="M92 '+(H+20)+' q8 6 16 0" stroke="#7A4519" stroke-width="3" fill="none" stroke-linecap="round"/>':'')+(st>=2&&mood>0?'<path d="M70 '+(H-24)+' l18 4 M130 '+(H-24)+' l-18 4" stroke="#22263a" stroke-width="5" stroke-linecap="round"/>':'')}
  else{face+=eyes(mood,H-2,18,big)+mouth(mood,H+20)}
  face+=mood>=1?cheeks(H+12,mood>=2?.6:.4):'';
- return wrap(back+'<g class="ch-breathe">'+body+'<g class="ch-head">'+head+face+'</g></g>'+front,s,st,o,t)}
+ const toes=t==='hero'?'':[78,122].map(x=>[-7,0,7].map(dx=>'<circle cx="'+(x+dx)+'" cy="'+(184)+'" r="3.2" fill="'+c.b+'" opacity=".9"/>').join('')).join('');
+ const ao='<ellipse cx="100" cy="'+(H+42)+'" rx="34" ry="8" fill="#000" opacity=".16"/>';
+ const tex=(t==='dragon'||t==='lion'||t==='wolf')?[[74,70,3],[84,60,2.4],[118,64,2.8],[128,76,2],[108,56,2]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="#000" opacity=".09"/>').join(''):'';
+ const gloss='<ellipse cx="80" cy="'+(H-26)+'" rx="15" ry="8" fill="#fff" opacity=".28" transform="rotate(-24 80 '+(H-26)+')"/>';
+ let out=back+'<g class="ch-breathe">'+body+toes+ao+'<g class="ch-head">'+head+tex+gloss+face+'</g></g>'+front;
+ out=out.split('fill="'+c.m+'"').join('fill="url(#m'+t+')"').split('fill="'+c.b+'"').join('fill="url(#b'+t+')"').split('fill="'+c.d+'"').join('fill="url(#d'+t+')"');
+ return wrap(out,s,st,o,t)}
 function wrap(inner,s,st,o,t){
  const aura=st===3?'<circle cx="100" cy="116" r="86" fill="url(#gl'+t+')" class="ch-aura"/><defs><radialGradient id="gl'+t+'"><stop offset="0" stop-color="#FFE27A" stop-opacity=".85"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>':'';
  const star=(x,y,r,d)=>'<path class="ch-star" style="animation-delay:'+d+'s;transform-origin:'+x+'px '+y+'px" d="M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+' Z" fill="#FFD43B"/>';
  const stars=st===3?star(30,60,10,0)+star(172,48,8,.7)+star(178,150,7,1.4)+star(24,150,8,2.1):'';
  const eq=o.eq||{},headTop=186-144*s,acc=(eq.hat?'<text x="100" y="'+(headTop+8)+'" font-size="'+(40*s+12)+'" text-anchor="middle">'+eq.hat+'</text>':'')+(eq.face?'<text x="100" y="'+(186-(186-88)*s+10)+'" font-size="'+(34*s+8)+'" text-anchor="middle">'+eq.face+'</text>':'')+(eq.fx?'<text class="ch-star" x="26" y="96" font-size="24" style="transform-origin:38px 88px">'+eq.fx+'</text><text class="ch-star" x="160" y="70" font-size="22" style="animation-delay:1s;transform-origin:170px 62px">'+eq.fx+'</text>':'');
- return '<svg viewBox="0 0 200 200" class="ch" aria-hidden="true">'+aura+'<ellipse cx="100" cy="190" rx="'+(56*s)+'" ry="7" fill="#000" opacity=".14"/>'+stars+'<g transform="translate(100 186) scale('+s+') translate(-100 -186)"><g class="ch-hop">'+inner+'</g></g>'+acc+'</svg>'}
+ const c=CH[t]||CH.dragon,rg=(id,col)=>'<radialGradient id="'+id+t+'" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="'+mixW(col,.35)+'"/><stop offset=".55" stop-color="'+col+'"/><stop offset="1" stop-color="'+mixB(col,.28)+'"/></radialGradient>';
+ const defs='<defs>'+rg('m',c.m)+rg('b',c.b)+rg('d',c.d)+'<radialGradient id="iris" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#3a2c22"/><stop offset="1" stop-color="#0b0b14"/></radialGradient></defs>';
+ return '<svg viewBox="0 0 200 200" class="ch" aria-hidden="true">'+defs+aura+'<ellipse cx="100" cy="190" rx="'+(56*s)+'" ry="7" fill="#000" opacity=".14"/>'+stars+'<g transform="translate(100 186) scale('+s+') translate(-100 -186)"><g class="ch-hop">'+inner+'</g></g>'+acc+'</svg>'}
 
 // ---------- game features: companion, badges, chest, quest of the day, weekly league ----------
 const GS={ru:{petH:'Твой спутник',choose:'Выбери спутника. Он растёт, когда ты выполняешь задания.',petName:'Имя спутника',pick:'Выбрать',stages:['Малыш','Юный','Сильный','Легендарный'],
