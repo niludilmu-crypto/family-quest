@@ -387,7 +387,7 @@ function petCard(k,own){const g=G(),w=W();
  const eq=k.eq||{}
  const em=id=>id&&shopItem(id)?shopItem(id).e:'';
  let h='<section class="pet'+(PIMG[k.pet.t]?' pimg':'')+'"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
- h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+g.mood[mi]+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&k.id===myKid()?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
+ h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+g.mood[mi]+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&(k.id===myKid()||isParent())?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
  if(own){const need=Math.max(0,3-dn);
   h+='<div class="row chest"><p>🎁 '+g.chest+'<small>'+(k.chest===today()?g.chestDone:need?f(g.chestLock,need):'')+'</small></p>'+(k.chest!==today()&&!need&&sel===myKid()?'<button class="acc wobble" data-a="chest">'+g.chestOpen+'</button>':'')+'</div>'}
  return h}
@@ -454,7 +454,7 @@ function render(){
  const doneN=k.tasks.filter(t=>k.st[t.id]==='ok').length;
  h+='<div class="kids"'+(LOCAL||netErr?' style="margin-top:8px"':'')+'>'+S.kids.map(x=>'<button class="kid'+(x.id===sel?' on':'')+'" data-a="sel" data-id="'+x.id+'"><span class="av" style="background:'+esc(x.col)+'">'+esc(x.name[0])+'</span><b>'+esc(x.name)+'</b><small>'+w.lv+' '+lvl(x.xp)+'</small><small>'+x.coins+' '+w.coins+'</small></button>').join('')+'</div>';
  h+='<section class="hero"><div class="badge"><div><span>'+Lv+'</span><small>'+w.lv+'</small></div></div><div><b style="font-size:19px">'+esc(k.name)+' — '+w.titles[Math.min(Lv-1,w.titles.length-1)]+'</b><div class="bar"><i style="width:'+pct+'%"></i></div><div class="note">'+f(w.next,hi-k.xp)+'</div><div class="stats" style="margin-top:6px"><span><em>'+k.coins+'</em> '+w.coins+'</span><span><em>'+k.streak+'</em> '+w.streak+'</span><span><em>'+doneN+'/'+k.tasks.length+'</em> '+w.today+'</span></div></div></section>';
- h+=petCard(k,sel===mine||P&&false);
+ h+=petCard(k,sel===mine||P);
  if(!own)h+='<p class="note">'+w.notMine+'</p>';
  h+='<h2>'+w.tasksH+'</h2>';
  ['s','r','h','b','o'].forEach(g=>{const ts=k.tasks.filter(t=>(t.g||'o')===g);if(!ts.length)return;
@@ -494,7 +494,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a,id=b.dataset.id,w=W();
  const K=d=>d.kids.find(q=>q.id===(b.dataset.k||sel));
  if(a==='sel'){sel=id;render();window.scrollTo(0,0)}
- else if(a==='repet'){act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]);if(!x||!x.pet)return false;x.pet=null},()=>'')}
+ else if(a==='repet'){act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId]));if(!x||!x.pet)return false;x.pet=null},()=>'')}
  else if(a==='poke'){b.classList.remove('poke');void b.offsetWidth;b.classList.add('poke');tone(660+Math.random()*120,0,.09,'triangle',.07);tone(990+Math.random()*120,.08,.12,'triangle',.06);haptic('success');const hrt=document.createElement('span');hrt.className='heart';hrt.textContent=['💖','✨','⭐','💫'][Math.random()*4|0];b.append(hrt);setTimeout(()=>hrt.remove(),900);return}
  else if(a==='snd'){try{localStorage.setItem('fq-snd',sndOn()?'0':'1')}catch(e){}render();if(sndOn())sCoin()}
  else if(a==='chest')act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]);if(!x||x.chest===today()||doneToday(x)<3)return false;x.chest=today();x.chests=(x.chests||0)+1;const r=Math.random();let res;if(r<.1&&(x.shield||0)<2){x.shield=(x.shield||0)+1;res={k:'shield'}}else if(r<.4){const c=5+Math.floor(Math.random()*21);x.coins+=c;log(d,x,'🎁 '+G().chest,c);res={k:'coins',n:c}}else{const n=3+Math.floor(Math.random()*8);x.gems=(x.gems||0)+n;res={k:'gems',n}}checkBadges(d,x);return res},r=>{showChest(r);return ''});
@@ -524,7 +524,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mi'){e.preventDefault();$('[data-a=mok]').click()}});
 document.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=Object.fromEntries(new FormData(fm)),w=W();
  const K=d=>d.kids.find(q=>q.id===sel);
- if(fm.dataset.f==='pet'){const t=PETS[v.t]?v.t:'dragon',n=String(v.n||'').trim().slice(0,16)||PETS[t][S.lang];act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]);if(!x||x.pet)return false;x.pet={t,n}},()=>{confetti(80);sLevel();return ''});return}
+ if(fm.dataset.f==='pet'){const t=PETS[v.t]?v.t:'dragon',n=String(v.n||'').trim().slice(0,16)||PETS[t][S.lang];act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId]));if(!x||x.pet)return false;x.pet={t,n}},()=>{confetti(80);sLevel();return ''});return}
  if(fm.dataset.f==='task'){const t=v.t.trim();act(d=>{K(d).tasks.push({id:uid(),g:v.g,t:{ru:t,en:t},xp:Math.max(1,+v.xp||10),c:Math.max(0,+v.c||0)})},w.added)}
  else if(fm.dataset.f==='rew'){const t=v.t.trim();act(d=>{d.rewards.push({id:uid(),t:{ru:t,en:t},c:Math.max(1,+v.c||100)});d.rewards.sort((a,b)=>a.c-b.c)},w.added)}
  else if(fm.dataset.f==='fine')act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===v.k),fn=d.fines.find(q=>q.id===v.f);if(!x||!fn)return false;const fcc=(fn.ck&&fn.ck[x.id])||fn.c;x.coins-=fcc;x.lastFine=today();log(d,x,w.fineT+': '+tx(fn.t),-fcc);return x.name+': −'+fcc},m=>w.fineDone+' · '+m);
