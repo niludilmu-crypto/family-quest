@@ -381,7 +381,7 @@ const SHOP=[
  {id:'bgnight',bg:'linear-gradient(135deg,#1e1b4b,#6d28d9)',p:20,slot:'bg',ru:'Фон «Ночь»',en:'Night background'},{id:'bgsun',bg:'linear-gradient(135deg,#f97316,#db2777)',p:20,slot:'bg',ru:'Фон «Закат»',en:'Sunset background'},{id:'bgforest',bg:'linear-gradient(135deg,#065f46,#65a30d)',p:20,slot:'bg',ru:'Фон «Лес»',en:'Forest background'}];
 const shopItem=id=>SHOP.find(s=>s.id===id);
 function petCard(k,own){const g=G(),w=W();
- if(!k.pet){if(!own)return '';
+ if(!k.pet){if(!own)return isParent()?'<section class="pet"><h2>'+(S.lang==='en'?'Companion':'Спутник')+'</h2><p class="note">'+(S.lang==='en'?esc(k.name)+' has not chosen a companion yet. Children choose it themselves on their own phone.':esc(k.name)+' ещё не выбрал спутника. Дети выбирают его сами на своём телефоне.')+'</p><div class="petpick" style="grid-column:1/-1">'+Object.entries(PETS).map(([id,p])=>'<label><span class="mini">'+charSVG(id,2,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div></section>':'';
   return '<section class="pet"><h2>'+g.petH+'</h2><p class="note">'+g.choose+'</p><form data-f="pet"><div class="petpick">'+Object.entries(PETS).map(([id,p],i)=>'<label><input type="radio" name="t" value="'+id+'"'+(i?'':' checked')+'><span class="mini">'+charSVG(id,2,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div><input name="n" placeholder="'+g.petName+'" maxlength="16" required><button class="acc">'+g.pick+'</button></form></section>'}
  const L=lvl(k.xp),st=stageOf(L),P=PETS[k.pet.t]||PETS.dragon,dn=doneToday(k),tot=k.tasks.length,mi=dn===0?0:dn>=tot?3:dn/tot>=.5?2:1;
  const eq=k.eq||{}
