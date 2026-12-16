@@ -151,6 +151,8 @@ input::placeholder{color:var(--mut)}
 .petpick .mini svg.chimg{border-radius:12px}
 .av2 svg.chimg{border-radius:50%}
 .petpick{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important}
+.food{margin-top:8px}.food small{display:block;font-size:12px;opacity:.85}.food .bar{height:8px;border-radius:6px;background:#ffffff22;overflow:hidden;margin:4px 0 6px}.food .bar i{display:block;height:100%;border-radius:6px}.foodb{display:flex;flex-wrap:wrap;gap:6px}.foodb button{padding:6px 9px;font-size:12px}.foodb button:disabled{opacity:.4}
+.pet.hungry .arch image,.pet.hungry .arch svg{filter:grayscale(.55) brightness(.8)}
 </style></head><body>
 <header><div><div><h1 id="ttl">Семейные квесты</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -216,7 +218,7 @@ async function writeState(data,ver){
  const r=await sb.from('family').update({data,version:ver+1,updated_at:new Date().toISOString()}).eq('id',CFG.fam).eq('version',ver).select('version');
  if(r.error)throw r.error;return r.data&&r.data.length>0}
 const FINES=()=>[[30,'Играл в игры / телефон без разрешения','Played games / phone without permission'],[40,'Не сделал домашнее задание','Didn’t do homework'],[20,'Пропустил намаз','Missed a prayer'],[20,'Грубил, не слушался','Was rude or disobeyed'],[20,'Поссорился / дрался с братом или сестрой','Fought with a sibling'],[15,'Опоздал в школу или на занятие','Late for school or class'],[10,'Не убрал за собой','Didn’t clean up after himself'],[50,'Сказал неправду','Lied']].map(([c,ru,en])=>({id:uid(),c,t:{ru,en}}));
-function fix(d){if(!d)d=defaults();if(!d.fines)d.fines=FINES();
+function fix(d){if(!d)d=defaults();(d.kids||[]).forEach(k=>{if(!k.fd)k.fd={f:70,t:Date.now()}});if(!d.fines)d.fines=FINES();
  if(!d.f2){[[30,'Сидел в соцсетях (TikTok, Instagram, YouTube) без разрешения','Used social media without permission'],[20,'Сидел в телефоне вместо дел','Was on the phone instead of chores/homework'],[15,'Не сделал задание вовремя (опоздал с заданием)','Did a task late']].forEach(([c,ru,en])=>{if(!d.fines.some(x=>x.t&&x.t.ru===ru))d.fines.push({id:uid(),c,t:{ru,en}})});d.fines.sort((a,b)=>b.c-a.c);d.f2=1}
  if(!d.f3){const P={'Играл в игры / телефон без разрешения':60,'Сидел в соцсетях (TikTok, Instagram, YouTube) без разрешения':60,'Сидел в телефоне вместо дел':40};d.fines.forEach(x=>{const n=x.t&&P[x.t.ru];if(n)x.c=n});d.fines.sort((a,b)=>b.c-a.c);d.f3=1}
  if(!d.f4){const g=d.fines.find(x=>x.t&&x.t.ru==='Играл в игры / телефон без разрешения');if(g){g.ck={k1:100,k2:85,k3:80};g.c=100}d.fines.sort((a,b)=>b.c-a.c);d.f4=1}d.who=d.who||{};d.parents=d.parents||{};d.req=d.req||[];d.log=d.log||[];if(d.day!==today()){d.kids.forEach(k=>k.st={});d.day=today()}return d}
@@ -246,7 +248,7 @@ const tiers=d=>B(d).g.slice().sort((a,b)=>b[0]-a[0]);
 const isPray=t=>t.g==='r'&&/prayer/i.test((t.t&&t.t.en)||'');
 let bm=[];
 function log(d,k,text,c){d.log.unshift({d:today(),k:k.name,text,c});d.log=d.log.slice(0,150)}
-function give(d,x,c,label){if(!c)return;x.coins+=c;addXP(d,x,c);log(d,x,W().bonusT+': '+label,c);bm.push('+'+c+' ('+label+')')}
+function give(d,x,c,label){if(!c)return;x.coins+=c;pts(x,c);addXP(d,x,c);log(d,x,W().bonusT+': '+label,c);bm.push('+'+c+' ('+label+')')}
 function gradeC(d,p){for(const [pc,c] of tiers(d))if(p*100>=pc-1e-9)return c;return 0}
 // ---------- original animated companions (SVG, rounded shape language) ----------
 const CH={
@@ -347,6 +349,16 @@ const stageOf=L=>L<4?0:L<6?1:L<9?2:L<12?3:4;
 const TEAM_GOAL=1500,TEAMB=50;
 const dby=()=>{const d=new Date();d.setDate(d.getDate()-2);return ds(d)};
 const WK=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
+const MK=()=>today().slice(0,7);
+const pWK=()=>{const d=new Date(WK()+'T00:00');d.setDate(d.getDate()-7);return ds(d)};
+const pMK=()=>{const [y,m]=MK().split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0')};
+function pts(x,n){if(!n)return;const e=x.ep=x.ep||{},w=WK(),m=MK();if(e.w!==w){if(e.w)e.pw={w:e.w,n:e.wn||0};e.w=w;e.wn=0}if(e.m!==m){if(e.m)e.pm={m:e.m,n:e.mn||0};e.m=m;e.mn=0}e.wn+=n;e.mn+=n}
+const wPts=x=>{const e=x.ep||{};return e.w===WK()?e.wn||0:0},mPts=x=>{const e=x.ep||{};return e.m===MK()?e.mn||0:0};
+const pwPts=x=>{const e=x.ep||{},w=pWK();return e.w===w?e.wn||0:(e.pw&&e.pw.w===w?e.pw.n:0)},pmPts=x=>{const e=x.ep||{},m=pMK();return e.m===m?e.mn||0:(e.pm&&e.pm.m===m?e.pm.n:0)};
+const FOOD=[['snack','🍎',10,25,'Перекус','Snack'],['meal','🍲',20,60,'Обед','Meal'],['feast','🎂',40,100,'Пир','Feast']];
+function full(x){if(!x.fd)return 70;return Math.max(0,Math.round(x.fd.f-(Date.now()-x.fd.t)/864e5*33))}
+function setFull(x,v){x.fd={f:Math.max(0,Math.min(100,v)),t:Date.now()}}
+const eats=x=>!!(x.pet&&stageOf(lvl(x.xp))>0),hungry=x=>eats(x)&&full(x)<30;
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
 const wkXp=x=>(x.wk&&x.wk.w===WK())?x.wk.xp:0;
 const doneToday=x=>x.tasks.filter(t=>x.st[t.id]==='ok').length;
@@ -354,7 +366,7 @@ function hashStr(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return M
 function qdId(x){const pool=x.tasks.filter(t=>!isPray(t));if(!pool.length)return null;return pool[hashStr(today()+x.id)%pool.length].id}
 function addXP(d,x,n){x.xp+=n;const w=WK();if(!x.wk||x.wk.w!==w)x.wk={w,xp:0};x.wk.xp+=n;
  d.team=d.team||{};const sum=d.kids.reduce((s,k)=>s+((k.wk&&k.wk.w===w)?k.wk.xp:0),0);
- if(sum>=TEAM_GOAL&&d.team.w!==w){d.team.w=w;d.kids.forEach(k=>{k.coins+=TEAMB;log(d,k,'🤝 '+G().teamDone,TEAMB)});bm.push('🤝 '+G().teamDone+' +'+TEAMB)}}
+ if(sum>=TEAM_GOAL&&d.team.w!==w){d.team.w=w;d.kids.forEach(k=>{k.coins+=TEAMB;pts(k,TEAMB);log(d,k,'🤝 '+G().teamDone,TEAMB)});bm.push('🤝 '+G().teamDone+' +'+TEAMB)}}
 const BADGES=[
  ['first','🌱','Первый шаг','First step','1 задание','1 quest',x=>(x.tot||0)>=1,5],
  ['t25','⭐','25 заданий','25 quests','25 заданий','25 quests',x=>(x.tot||0)>=25,10],
@@ -386,11 +398,16 @@ function petCard(k,own){const g=G(),w=W(),old=k.pet&&!PIMG[k.pet.t];
  const L=lvl(k.xp),st=stageOf(L),P=PETS[k.pet.t]||PETS.dragon,dn=doneToday(k),tot=k.tasks.length,mi=dn===0?0:dn>=tot?3:dn/tot>=.5?2:1;
  const eq=k.eq||{}
  const em=id=>id&&shopItem(id)?shopItem(id).e:'';
- let h='<section class="pet'+(PIMG[k.pet.t]?' pimg':'')+'"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
- h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+(st===0?(S.lang==='en'?'is about to hatch: level 4 — '+Math.max(0,360-k.xp)+' XP to go':'скоро вылупится: на 4 уровне, осталось '+Math.max(0,360-k.xp)+' XP'):g.mood[mi])+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&(k.id===myKid()||isParent())?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
+ const fl=full(k),hg0=hungry(k);
+ let h='<section class="pet'+(PIMG[k.pet.t]?' pimg':'')+(hg0?' hungry':'')+'"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
+ h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+(st===0?(S.lang==='en'?'is about to hatch: level 4 — '+Math.max(0,360-k.xp)+' XP to go':'скоро вылупится: на 4 уровне, осталось '+Math.max(0,360-k.xp)+' XP'):hg0?(S.lang==='en'?'is hungry and sad 😢':'голоден и грустит 😢'):g.mood[mi])+'</p>'+(eats(k)?'<div class="food"><small>🍽 '+(S.lang==='en'?'Fullness':'Сытость')+' '+fl+'%</small><div class="bar"><i style="width:'+fl+'%;background:'+(fl<30?'#ff6b6b':fl<60?'#ffc53d':'#2ee6d6')+'"></i></div>'+(own&&(k.id===myKid()||isParent())?'<div class="foodb">'+FOOD.map(([id,e,c,v,ru,en])=>'<button class="ghost sm" data-a="feed" data-id="'+id+'"'+(k.coins<c||fl>=100?' disabled':'')+'>'+e+' '+(S.lang==='en'?en:ru)+' · '+c+'🪙</button>').join('')+'</div>':'')+'</div>':'')+'<div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&(k.id===myKid()||isParent())?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
  if(own){const need=Math.max(0,3-dn);
-  h+='<div class="row chest"><p>🎁 '+g.chest+'<small>'+(k.chest===today()?g.chestDone:need?f(g.chestLock,need):'')+'</small></p>'+(k.chest!==today()&&!need&&sel===myKid()?'<button class="acc wobble" data-a="chest">'+g.chestOpen+'</button>':'')+'</div>'}
+  const hg=hungry(k);
+  h+='<div class="row chest"><p>🎁 '+g.chest+'<small>'+(k.chest===today()?g.chestDone:need?f(g.chestLock,need):hg?(S.lang==='en'?'Feed your companion first — a hungry companion can’t open the chest':'Сначала покорми спутника — голодный спутник не может открыть сундук'):'')+'</small></p>'+(k.chest!==today()&&!need&&!hg&&sel===myKid()?'<button class="acc wobble" data-a="chest">'+g.chestOpen+'</button>':'')+'</div>'}
  return h}
+function lbCard(){const M=['🥇','🥈','🥉'],en=S.lang==='en',W2=(t,fn,pfn,pl)=>{const ks=S.kids.slice().sort((a,b)=>fn(b)-fn(a)),pw=S.kids.slice().sort((a,b)=>pfn(b)-pfn(a))[0];
+  return '<div class="row" style="display:block"><p><b>'+t+'</b></p>'+ks.map((k,i)=>'<div class="row wk" style="margin:6px 0 0"><p>'+(M[i]||'')+' '+esc(k.name)+'</p><span class="pill" style="color:var(--ok)">'+fn(k)+' 🪙</span></div>').join('')+(pw&&pfn(pw)>0?'<p class="note" style="margin-top:8px">'+pl+': 🏆 '+esc(pw.name)+' ('+pfn(pw)+' 🪙)</p>':'')+'</div>'};
+ return '<h2>'+(en?'Who is ahead':'Кто впереди')+'</h2><p class="note">'+(en?'Coins earned minus fines. Spending on food or rewards does not lower the score.':'Заработанные монеты минус штрафы. Траты на еду и награды очки не уменьшают.')+'</p><div class="list">'+W2(en?'This week':'Эта неделя',wPts,pwPts,en?'Last week':'Прошлая неделя')+W2(en?'This month':'Этот месяц',mPts,pmPts,en?'Last month':'Прошлый месяц')+'</div>'}
 function weekCard(){const g=G(),w=W(),ks=S.kids.slice().sort((a,b)=>wkXp(b)-wkXp(a)),sum=S.kids.reduce((s,k)=>s+wkXp(k),0),pct=Math.min(100,Math.round(sum/TEAM_GOAL*100)),M=['🥇','🥈','🥉'];
  return '<h2>'+g.weekH+'</h2><div class="list">'+ks.map((k,i)=>'<div class="row wk"><span class="mini av2">'+(k.pet?charSVG(k.pet.t,stageOf(lvl(k.xp)),2):'')+'</span><p>'+(M[i]||'')+' '+esc(k.name)+'<small>'+w.lv+' '+lvl(k.xp)+'</small></p><span class="pill" style="color:var(--vi)">'+wkXp(k)+' XP</span></div>').join('')+
  '<div class="row" style="display:block"><p>🤝 '+g.teamH+': '+sum+' / '+TEAM_GOAL+' XP<small>'+g.teamN.replace('{g}',TEAM_GOAL).replace('{b}',TEAMB)+(S.team&&S.team.w===WK()?' · ✓':'')+'</small></p><div class="bar"><i style="width:'+pct+'%;background:var(--ok)"></i></div></div></div>'}
@@ -423,8 +440,8 @@ function celebrateMine(){const id=myKid();if(!id||isParent())return;const k=S.ki
  const up=lvl(now.xp)>lvl(s.xp);haptic();confetti(up?160:80);if(up||nb.length)sLevel();else sCoin();
  bigPop(up?(k.pet?'<span class="mini popch">'+charSVG(k.pet.t,now.st,3)+'</span>':'🎉'):nb.length?'🏅':'🪙',up?(now.st>s.st?g.evolve:g.lvUp+' '+lvl(now.xp)):nb.length?g.newBadge:g.away,lines)}
 
-function approve(d,x,id){const t=x.tasks.find(q=>q.id===id);if(!t||x.st[id]==='ok')return false;x.st[id]='ok';const b=lvl(x.xp);addXP(d,x,t.xp);x.coins+=t.c;log(d,x,tx(t.t),t.c);x.tot=(x.tot||0)+1;if(!x.since)x.since=today();
- if(qdId(x)===id){x.coins+=t.c;addXP(d,x,t.xp);bm.push('⚡ '+G().qdDone+' +'+t.c)}
+function approve(d,x,id){const t=x.tasks.find(q=>q.id===id);if(!t||x.st[id]==='ok')return false;x.st[id]='ok';const b=lvl(x.xp);addXP(d,x,t.xp);x.coins+=t.c;pts(x,t.c);log(d,x,tx(t.t),t.c);if(hungry(x)){setFull(x,full(x)+25);bm.push('🍎 '+(S.lang==='en'?'Free snack for your hungry companion':'Бесплатный перекус для голодного спутника'))}x.tot=(x.tot||0)+1;if(!x.since)x.since=today();
+ if(qdId(x)===id){x.coins+=t.c;pts(x,t.c);addXP(d,x,t.xp);bm.push('⚡ '+G().qdDone+' +'+t.c)}
  const w=W(),bo=B(d);
  if(x.last!==today()){x.streak=x.last===yday()?x.streak+1:(x.last===dby()&&(x.shield||0)>0?(x.shield--,bm.push('🛡 '+G().shieldUsed),x.streak+1):1);x.last=today();if(x.streak%7===0)give(d,x,bo.s7,x.streak+' '+w.streak);if(x.streak===30)give(d,x,bo.s30,w.bS30)}
  if(!x.bd||x.bd.d!==today())x.bd={d:today()};
@@ -464,7 +481,7 @@ function render(){
    else if(!own)btn=s==='p'?'<span class="pill" style="color:var(--ac)">…</span>':'';
    else btn=s==='p'?'<button class="sm ghost" data-a="undo" data-id="'+t.id+'">'+w.pend+'</button>':'<button class="acc" data-a="do" data-id="'+t.id+'">'+w.done+'</button>';
    const q=qdId(k)===t.id;return '<div class="row'+(s==='ok'?' done':s==='p'?' pend':'')+(q?' qd':'')+'"><p>'+(q?'<span class="qdtag">⚡ '+G().qd+'</span>':'')+esc(tx(t.t))+'<small>+'+(q?2*t.xp:t.xp)+' XP · +'+(q?2*t.c:t.c)+' '+w.coins+'</small></p>'+btn+'</div>'}).join('')+'</div>'});
- h+=weekCard()+badgeCard(k)+(sel===mine&&!P?shopCard(k):'');
+ h+=lbCard()+weekCard()+badgeCard(k)+(sel===mine&&!P?shopCard(k):'');
  const bo=B();h+='<h2>'+w.bonusesH+'</h2><div class="list">'+[[w.bPray,bo.pray],[w.bAll,bo.all],[w.bS7,bo.s7],[w.bS30,bo.s30]].concat(tiers().map(([p,c])=>[f(w.bGr,p),c])).filter(r=>r[1]>0).map(([l,c])=>'<div class="row"><p>'+esc(l)+'</p><span class="pill" style="color:var(--ok)">+'+c+' '+w.coins+'</span></div>').join('')+'</div>';
  h+='<h2>'+w.finesH+'</h2><p class="note">'+w.finesN+'</p><div class="list">'+S.fines.map(x=>'<div class="row"><p>'+esc(tx(x.t))+'</p><span class="pill" style="color:var(--ac)">−'+fc(x,k.id)+' '+w.coins+'</span></div>').join('')+'</div>';
  h+='<h2>'+w.shop+'</h2><div class="list">'+S.rewards.map(r=>{const rq=S.req.some(q=>q.k===k.id&&q.r===r.id);let b;
@@ -497,7 +514,10 @@ document.addEventListener('click',e=>{
  else if(a==='repet'){act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId]));if(!x||!x.pet)return false;x.pet=null},()=>'')}
  else if(a==='poke'){b.classList.remove('poke');void b.offsetWidth;b.classList.add('poke');tone(660+Math.random()*120,0,.09,'triangle',.07);tone(990+Math.random()*120,.08,.12,'triangle',.06);haptic('success');const hrt=document.createElement('span');hrt.className='heart';hrt.textContent=['💖','✨','⭐','💫'][Math.random()*4|0];b.append(hrt);setTimeout(()=>hrt.remove(),900);return}
  else if(a==='snd'){try{localStorage.setItem('fq-snd',sndOn()?'0':'1')}catch(e){}render();if(sndOn())sCoin()}
- else if(a==='chest')act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]);if(!x||x.chest===today()||doneToday(x)<3)return false;x.chest=today();x.chests=(x.chests||0)+1;const r=Math.random();let res;if(r<.1&&(x.shield||0)<2){x.shield=(x.shield||0)+1;res={k:'shield'}}else if(r<.4){const c=5+Math.floor(Math.random()*21);x.coins+=c;log(d,x,'🎁 '+G().chest,c);res={k:'coins',n:c}}else{const n=3+Math.floor(Math.random()*8);x.gems=(x.gems||0)+n;res={k:'gems',n}}checkBadges(d,x);return res},r=>{showChest(r);return ''});
+ else if(a==='feed')act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId])),fo=FOOD.find(z=>z[0]===id);if(!x||!fo||!eats(x)||x.coins<fo[2]||full(x)>=100)return false;x.coins-=fo[2];setFull(x,full(x)+fo[3]);log(d,x,fo[1]+' '+(S.lang==='en'?fo[5]:fo[4]),-fo[2]);
+   const fw=x.fw&&x.fw.w===WK()?x.fw:(x.fw={w:WK(),d:[],g:0});if(!fw.d.includes(today()))fw.d.push(today());if(fw.d.length>=7&&!fw.g){fw.g=1;x.gems=(x.gems||0)+5;bm.push('💎 +5')}
+   return fo[1]+' '+(S.lang==='en'?'Yum! Thank you!':'Ням! Спасибо!')},r=>r);
+ else if(a==='chest')act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]);if(!x||x.chest===today()||doneToday(x)<3||hungry(x))return false;x.chest=today();x.chests=(x.chests||0)+1;const r=Math.random();let res;if(r<.1&&(x.shield||0)<2){x.shield=(x.shield||0)+1;res={k:'shield'}}else if(r<.4){const c=5+Math.floor(Math.random()*21);x.coins+=c;pts(x,c);log(d,x,'🎁 '+G().chest,c);res={k:'coins',n:c}}else{const n=3+Math.floor(Math.random()*8);x.gems=(x.gems||0)+n;res={k:'gems',n}}checkBadges(d,x);return res},r=>{showChest(r);return ''});
  else if(a==='gbuy')act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]),it=shopItem(id);if(!x||!it||(x.gems||0)<it.p)return false;if(it.use){if((x.shield||0)>=2)return false;x.shield=(x.shield||0)+1}else{x.inv=x.inv||[];if(x.inv.includes(id))return false;x.inv.push(id);x.eq=x.eq||{};x.eq[it.slot]=id}x.gems-=it.p;return 1},()=>{sCoin();haptic();return G().bought});
  else if(a==='equip')act(d=>{const x=d.kids.find(q=>q.id===d.who[myId]),it=shopItem(id);if(!x||!it||!(x.inv||[]).includes(id))return false;x.eq=x.eq||{};if(x.eq[it.slot]===id)delete x.eq[it.slot];else x.eq[it.slot]=id});
  else if(a==='lang')act(d=>{d.lang=d.lang==='ru'?'en':'ru'});
@@ -527,14 +547,14 @@ document.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,v=Ob
  if(fm.dataset.f==='pet'){const t=PETS[v.t]?v.t:'dragon',n=String(v.n||'').trim().slice(0,16)||PETS[t][S.lang];act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId]));if(!x||(x.pet&&PIMG[x.pet.t]))return false;x.pet={t,n}},()=>{confetti(80);sLevel();return ''});return}
  if(fm.dataset.f==='task'){const t=v.t.trim();act(d=>{K(d).tasks.push({id:uid(),g:v.g,t:{ru:t,en:t},xp:Math.max(1,+v.xp||10),c:Math.max(0,+v.c||0)})},w.added)}
  else if(fm.dataset.f==='rew'){const t=v.t.trim();act(d=>{d.rewards.push({id:uid(),t:{ru:t,en:t},c:Math.max(1,+v.c||100)});d.rewards.sort((a,b)=>a.c-b.c)},w.added)}
- else if(fm.dataset.f==='fine')act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===v.k),fn=d.fines.find(q=>q.id===v.f);if(!x||!fn)return false;const fcc=(fn.ck&&fn.ck[x.id])||fn.c;x.coins-=fcc;x.lastFine=today();log(d,x,w.fineT+': '+tx(fn.t),-fcc);return x.name+': −'+fcc},m=>w.fineDone+' · '+m);
- else if(fm.dataset.f==='fine2'){const t=String(v.t).trim(),c=Math.max(1,+v.c||20);act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===v.k);if(!x)return false;x.coins-=c;x.lastFine=today();log(d,x,w.fineT+': '+t,-c);return x.name+': −'+c},m=>w.fineDone+' · '+m)}
+ else if(fm.dataset.f==='fine')act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===v.k),fn=d.fines.find(q=>q.id===v.f);if(!x||!fn)return false;const fcc=(fn.ck&&fn.ck[x.id])||fn.c;x.coins-=fcc;pts(x,-fcc);x.lastFine=today();log(d,x,w.fineT+': '+tx(fn.t),-fcc);return x.name+': −'+fcc},m=>w.fineDone+' · '+m);
+ else if(fm.dataset.f==='fine2'){const t=String(v.t).trim(),c=Math.max(1,+v.c||20);act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===v.k);if(!x)return false;x.coins-=c;pts(x,-c);x.lastFine=today();log(d,x,w.fineT+': '+t,-c);return x.name+': −'+c},m=>w.fineDone+' · '+m)}
  else if(fm.dataset.f==='newfine'){const t=String(v.t).trim();act(d=>{d.fines.push({id:uid(),t:{ru:t,en:t},c:Math.max(1,+v.c||20)});d.fines.sort((a,b)=>b.c-a.c)},w.added)}
  else if(fm.dataset.f==='pin'){act(d=>{d.pin=String(v.p)},w.pinCh)}
  else if(fm.dataset.f==='bon'){const g=String(v.g).split(/[,;]/).map(s=>s.split(':').map(n=>parseFloat(n))).filter(a=>a.length===2&&a.every(n=>isFinite(n)&&n>=0));act(d=>{d.bon={g:g.length?g:BD.g,pray:Math.max(0,+v.pray||0),all:Math.max(0,+v.all||0),s7:Math.max(0,+v.s7||0),s30:Math.max(0,+v.s30||0)}},w.savedM)}
  else if(fm.dataset.f==='grade'){const m=String(v.g).match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);if(!m){toast(w.fmt);return}
   const p=parseFloat(m[1].replace(',','.'))/parseFloat(m[2].replace(',','.'));
-  act(d=>{const x=d.kids.find(q=>q.id===v.k);const c=gradeC(d,p);x.coins+=c;if(c)addXP(d,x,c);log(d,x,v.s+' — '+m[1]+'/'+m[2],c);checkBadges(d,x);return c?x.name+': +'+c:''},r=>r||w.noB)}
+  act(d=>{const x=d.kids.find(q=>q.id===v.k);const c=gradeC(d,p);x.coins+=c;pts(x,c);if(c)addXP(d,x,c);log(d,x,v.s+' — '+m[1]+'/'+m[2],c);checkBadges(d,x);return c?x.name+': +'+c:''},r=>r||w.noB)}
 });
 load();
 }
