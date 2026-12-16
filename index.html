@@ -268,7 +268,7 @@ function mouth(mood,y){
  const w=mood===3?18:14,h=mood===3?20:15;
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
-const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1};let pimgN=0;
+const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1,eagle:1,lion:1};let pimgN=0;
 function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(3,st))+2;
  const acc=(eq.hat?'<text x="100" y="46" font-size="46" text-anchor="middle">'+eq.hat+'</text>':'')+(eq.face?'<text x="100" y="96" font-size="34" text-anchor="middle">'+eq.face+'</text>':'')+(eq.fx?'<text class="ch-star" x="172" y="40" font-size="30" text-anchor="middle">'+eq.fx+'</text>':'');
  return '<svg viewBox="0 0 200 200" class="ch chimg" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="200" height="200" rx="'+(big?22:30)+'"/></clipPath></defs><g class="ch-hop"><image href="img/'+t+'-'+n+(big?'':'-s')+'.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/></g>'+acc+'</svg>'}
