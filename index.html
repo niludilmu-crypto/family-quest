@@ -269,10 +269,10 @@ function mouth(mood,y){
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
 const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1,eagle:1,lion:1};let pimgN=0;
-function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(3,st))+2;
+function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(4,st))+1;
  const acc=(eq.hat?'<text x="100" y="46" font-size="46" text-anchor="middle">'+eq.hat+'</text>':'')+(eq.face?'<text x="100" y="96" font-size="34" text-anchor="middle">'+eq.face+'</text>':'')+(eq.fx?'<text class="ch-star" x="172" y="40" font-size="30" text-anchor="middle">'+eq.fx+'</text>':'');
  return '<svg viewBox="0 0 200 200" class="ch chimg" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="200" height="200" rx="'+(big?22:30)+'"/></clipPath></defs><g class="ch-hop"><image href="img/'+t+'-'+n+(big?'':'-s')+'.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/></g>'+acc+'</svg>'}
-function charSVG(t,st,mood,o){if(PIMG[t])return imgSVG(t,st,o);o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
+function charSVG(t,st,mood,o){if(PIMG[t])return imgSVG(t,st,o);st=Math.max(0,Math.min(3,st-1));o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
  const H=88; // head centre y
  if((t==='dragon'||t==='eagle')&&st===0){ // egg with peeking eyes
   const egg='<path d="M100 60 C 132 60 150 110 150 140 C 150 172 128 186 100 186 C 72 186 50 172 50 140 C 50 110 68 60 100 60 Z" fill="'+(t==='dragon'?'#F4F1E6':'#FFF7E8')+'"/>'+
@@ -325,7 +325,7 @@ function wrap(inner,s,st,o,t){
  return '<svg viewBox="0 0 200 200" class="ch" aria-hidden="true">'+defs+aura+'<ellipse cx="100" cy="190" rx="'+(56*s)+'" ry="7" fill="#000" opacity=".14"/>'+stars+'<g transform="translate(100 186) scale('+s+') translate(-100 -186)"><g class="ch-hop">'+inner+'</g></g>'+acc+'</svg>'}
 
 // ---------- game features: companion, badges, chest, quest of the day, weekly league ----------
-const GS={ru:{petH:'Твой спутник',choose:'Выбери спутника. Он растёт, когда ты выполняешь задания.',petName:'Имя спутника',pick:'Выбрать',stages:['Малыш','Юный','Сильный','Легендарный'],
+const GS={ru:{petH:'Твой спутник',choose:'Выбери спутника. Он растёт, когда ты выполняешь задания.',petName:'Имя спутника',pick:'Выбрать',stages:['Яйцо','Малыш','Юный','Сильный','Легендарный'],
  mood:['спит и ждёт твоих заданий','проснулся — продолжай!','рад — ты молодец!','в восторге — все задания выполнены!'],
  gems:'кристаллы',shields:'щиты',chest:'Сундук дня',chestLock:'Откроется после 3 подтверждённых заданий сегодня (ещё {n})',chestOpen:'Открыть сундук',chestDone:'Сундук уже открыт сегодня. Новый — завтра!',
  gotCoins:'Монеты: +{n}',gotGems:'Кристаллы: +{n}',gotShield:'Щит серии! Он спасёт серию, если пропустишь один день.',
@@ -333,7 +333,7 @@ const GS={ru:{petH:'Твой спутник',choose:'Выбери спутник
  weekH:'Неделя: рейтинг',teamH:'Общая цель семьи',teamN:'Вместе наберите {g} XP за неделю — каждый получит +{b} монет',teamDone:'Общая цель недели выполнена',
  badgesH:'Значки',shopH:'Магазин кристаллов',owned:'Есть',wear:'Надеть',off:'Снять',buy:'Купить',noGems:'Не хватает кристаллов',bought:'Куплено!',
  lvUp:'Новый уровень!',newBadge:'Новый значок!',away:'Пока тебя не было:',tap:'Нажми, чтобы закрыть',sound:'Звук',xpWeek:'XP за неделю',evolve:'Твой спутник вырос!'},
-en:{petH:'Your companion',choose:'Choose a companion. It grows as you complete quests.',petName:'Companion’s name',pick:'Choose',stages:['Baby','Young','Strong','Legendary'],
+en:{petH:'Your companion',choose:'Choose a companion. It grows as you complete quests.',petName:'Companion’s name',pick:'Choose',stages:['Egg','Baby','Young','Strong','Legendary'],
  mood:['is asleep, waiting for your quests','woke up — keep going!','is happy — well done!','is thrilled — all quests done!'],
  gems:'gems',shields:'shields',chest:'Daily chest',chestLock:'Opens after 3 approved quests today ({n} to go)',chestOpen:'Open the chest',chestDone:'Chest opened today. A new one tomorrow!',
  gotCoins:'Coins: +{n}',gotGems:'Gems: +{n}',gotShield:'Streak shield! It saves your streak if you miss one day.',
@@ -343,7 +343,7 @@ en:{petH:'Your companion',choose:'Choose a companion. It grows as you complete q
  lvUp:'Level up!',newBadge:'New badge!',away:'While you were away:',tap:'Tap to close',sound:'Sound',xpWeek:'XP this week',evolve:'Your companion has grown!'}};
 const G=()=>GS[(S&&S.lang)||'ru']||GS.ru;
 const PETS={dragon:{ru:'Дракон',en:'Dragon',s:['🥚','🦎','🐲','🐉']},wolf:{ru:'Волк',en:'Wolf',s:['🐾','🐕','🐺','🐺']},llama:{ru:'Лама',en:'Llama',s:['🦙','🦙','🦙','🦙']},bunny:{ru:'Зайчик',en:'Bunny',s:['🐰','🐰','🐇','🐇']},panther:{ru:'Пантера',en:'Panther',s:['🐾','🐈‍⬛','🐆','🐆']},elephant:{ru:'Слонёнок',en:'Elephant',s:['🐘','🐘','🐘','🐘']},deer:{ru:'Оленёнок',en:'Deer',s:['🦌','🦌','🦌','🦌']},mouse:{ru:'Мышонок',en:'Mouse',s:['🐭','🐭','🐁','🐁']},eagle:{ru:'Орёл',en:'Eagle',s:['🥚','🐣','🐦','🦅']},lion:{ru:'Лев',en:'Lion',s:['🐾','🐱','🐯','🦁']},hero:{ru:'Герой',en:'Hero',s:['👦','🤺','🥷','🦸']}};
-const stageOf=L=>L<3?0:L<6?1:L<10?2:3;
+const stageOf=L=>L<4?0:L<6?1:L<9?2:L<12?3:4;
 const TEAM_GOAL=1500,TEAMB=50;
 const dby=()=>{const d=new Date();d.setDate(d.getDate()-2);return ds(d)};
 const WK=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
@@ -381,13 +381,13 @@ const SHOP=[
  {id:'bgnight',bg:'linear-gradient(135deg,#1e1b4b,#6d28d9)',p:20,slot:'bg',ru:'Фон «Ночь»',en:'Night background'},{id:'bgsun',bg:'linear-gradient(135deg,#f97316,#db2777)',p:20,slot:'bg',ru:'Фон «Закат»',en:'Sunset background'},{id:'bgforest',bg:'linear-gradient(135deg,#065f46,#65a30d)',p:20,slot:'bg',ru:'Фон «Лес»',en:'Forest background'}];
 const shopItem=id=>SHOP.find(s=>s.id===id);
 function petCard(k,own){const g=G(),w=W(),old=k.pet&&!PIMG[k.pet.t];
- if(!k.pet||(own&&old)){if(!own)return isParent()?'<section class="pet"><h2>'+(S.lang==='en'?'Companion':'Спутник')+'</h2><p class="note">'+(S.lang==='en'?esc(k.name)+' has not chosen a companion yet. Children choose it themselves on their own phone.':esc(k.name)+' ещё не выбрал спутника. Дети выбирают его сами на своём телефоне.')+'</p><div class="petpick" style="grid-column:1/-1">'+Object.entries(PETS).filter(([id])=>PIMG[id]).map(([id,p])=>'<label><span class="mini">'+charSVG(id,2,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div></section>':'';
-  return '<section class="pet"><h2>'+g.petH+'</h2><p class="note">'+(old?(S.lang==='en'?'New companions are here! Pick a new one — you can keep the name.':'Появились новые спутники! Выбери нового — имя можно оставить.'):g.choose)+'</p><form data-f="pet"><div class="petpick">'+Object.entries(PETS).filter(([id])=>PIMG[id]).map(([id,p],i)=>'<label><input type="radio" name="t" value="'+id+'"'+(i?'':' checked')+'><span class="mini">'+charSVG(id,2,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div><input name="n" placeholder="'+g.petName+'" maxlength="16" value="'+(old?esc(k.pet.n):'')+'" required><button class="acc">'+g.pick+'</button></form></section>'}
+ if(!k.pet||(own&&old)){if(!own)return isParent()?'<section class="pet"><h2>'+(S.lang==='en'?'Companion':'Спутник')+'</h2><p class="note">'+(S.lang==='en'?esc(k.name)+' has not chosen a companion yet. Children choose it themselves on their own phone.':esc(k.name)+' ещё не выбрал спутника. Дети выбирают его сами на своём телефоне.')+'</p><div class="petpick" style="grid-column:1/-1">'+Object.entries(PETS).filter(([id])=>PIMG[id]).map(([id,p])=>'<label><span class="mini">'+charSVG(id,3,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div></section>':'';
+  return '<section class="pet"><h2>'+g.petH+'</h2><p class="note">'+(old?(S.lang==='en'?'New companions are here! Pick a new one — you can keep the name.':'Появились новые спутники! Выбери нового — имя можно оставить.'):g.choose)+'</p><form data-f="pet"><div class="petpick">'+Object.entries(PETS).filter(([id])=>PIMG[id]).map(([id,p],i)=>'<label><input type="radio" name="t" value="'+id+'"'+(i?'':' checked')+'><span class="mini">'+charSVG(id,3,2)+'</span><small>'+p[S.lang]+'</small></label>').join('')+'</div><input name="n" placeholder="'+g.petName+'" maxlength="16" value="'+(old?esc(k.pet.n):'')+'" required><button class="acc">'+g.pick+'</button></form></section>'}
  const L=lvl(k.xp),st=stageOf(L),P=PETS[k.pet.t]||PETS.dragon,dn=doneToday(k),tot=k.tasks.length,mi=dn===0?0:dn>=tot?3:dn/tot>=.5?2:1;
  const eq=k.eq||{}
  const em=id=>id&&shopItem(id)?shopItem(id).e:'';
  let h='<section class="pet'+(PIMG[k.pet.t]?' pimg':'')+'"><div class="arch" style="--archbg:'+(eq.bg&&shopItem(eq.bg)?shopItem(eq.bg).bg:'none')+'"><button class="petstage mood-'+mi+'" data-a="poke" aria-label="'+esc(k.pet.n)+'">'+charSVG(k.pet.t,st,mi,{eq:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+(mi===0?'<span class="zz">z</span><span class="zz z2">z</span>':'')+'</button></div>';
- h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+g.mood[mi]+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&(k.id===myKid()||isParent())?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
+ h+='<div class="petinfo"><b>'+esc(k.pet.n)+'</b><small>'+P[S.lang]+' · '+g.stages[st]+'</small><p>'+esc(k.pet.n)+' '+(st===0?(S.lang==='en'?'is about to hatch: level 4 — '+Math.max(0,360-k.xp)+' XP to go':'скоро вылупится: на 4 уровне, осталось '+Math.max(0,360-k.xp)+' XP'):g.mood[mi])+'</p><div class="petstats"><span><i>💎</i>'+(k.gems||0)+'</span><span><i>🛡</i>'+(k.shield||0)+'</span><span><i>🔥</i>'+k.streak+'</span></div>'+(own&&(k.id===myKid()||isParent())?'<button class="ghost sm" data-a="repet" style="margin-top:8px">🔄 '+(S.lang==='en'?'Change companion':'Сменить спутника')+'</button>':'')+'</div></section>';
  if(own){const need=Math.max(0,3-dn);
   h+='<div class="row chest"><p>🎁 '+g.chest+'<small>'+(k.chest===today()?g.chestDone:need?f(g.chestLock,need):'')+'</small></p>'+(k.chest!==today()&&!need&&sel===myKid()?'<button class="acc wobble" data-a="chest">'+g.chestOpen+'</button>':'')+'</div>'}
  return h}
