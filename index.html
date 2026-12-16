@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-17b';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-17c';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -328,8 +328,8 @@ function mouth(mood,y){
  const w=mood===3?18:14,h=mood===3?20:15;
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
-const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1,eagle:1,lion:1,griffin:1,phoenix:1,qilin:1,unicorn:1};
-const RAREI={griffin:1,phoenix:1,qilin:1,unicorn:1};const lockedFor=(k,id)=>!!RAREI[id]&&!((k&&k.rare)||[]).includes(id);let pimgN=0;
+const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1,eagle:1,lion:1,griffin:1,phoenix:1,qilin:1,unicorn:1,golddragon:1};
+const RAREI={griffin:1,phoenix:1,qilin:1,unicorn:1,golddragon:1};const lockedFor=(k,id)=>!!RAREI[id]&&!((k&&k.rare)||[]).includes(id);let pimgN=0;
 const IBOX={"face-glasses":[1,.398],"face-sunglasses":[1,.375],"hat-cap":[1,.721],"hat-crown":[1,.764],"hat-doppi":[1,.81],"hat-flowers":[1,.804],"hat-wizard":[1,.794],"neck-amulet":[.58,1],"neck-bowtie":[1,.583],"neck-scarf":[.85,1]};
 // per creature, per stage (egg..legendary): hat [x,y(top of head),width], eyes [x,y,glasses width], neck [x,y,width] in 0-200 image units
 const ANCH={eagle:[[100,42,60],[95,57,62,93,90,55,103,118,55],[95,47,55,93,72,50,92,104,52],[93,40,55,95,58,45,85,100,50],[95,36,52,92,52,44,85,90,50]],
@@ -345,6 +345,7 @@ griffin:[[100,48,62],[95,62,64,93,90,56,93,118,52],[95,57,64,95,80,54,92,110,52]
 phoenix:[[100,48,62],[98,56,64,98,72,60,99,118,55],[97,53,58,97,67,50,93,110,50],[92,50,42,92,60,38,88,98,40],[91,48,38,91,57,32,88,95,36]],
 qilin:[[100,48,64],[92,65,58,89,93,48,84,122,48],[92,54,56,90,72,46,85,105,46],[89,53,50,88,69,42,84,100,44],[87,52,44,87,65,36,85,93,42]],
 unicorn:[[100,48,62],[85,84,52,85,105,42,81,130,44],[89,58,52,89,67,44,85,112,44],[83,44,42,82,53,34,82,92,38],[83,47,42,82,57,34,82,92,38]],
+golddragon:[[100,46,64],[98,58,62,98,79,56,98,115,50],[91,53,54,91,67,46,88,112,44],[83,43,38,83,53,30,78,98,36],[81,44,34,80,53,26,74,98,34]],
 lion:[[100,45,64],[100,57,64,100,90,52,106,118,55],[100,57,64,100,90,52,108,118,55],[91,50,56,91,65,46,91,104,52],[91,48,56,91,63,44,90,106,52]]};
 function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(4,st))+1;
  const ai=(c,src,x,y,w)=>'<image class="pacc '+c+'" href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+w.toFixed(1)+'"/>',A=(ANCH[t]||[])[n-1];
@@ -425,7 +426,7 @@ en:{petH:'Your companion',choose:'Choose a companion. It grows as you complete q
  badgesH:'Badges',shopH:'Gem shop',owned:'Owned',wear:'Wear',off:'Take off',buy:'Buy',noGems:'Not enough gems',bought:'Bought!',
  lvUp:'Level up!',newBadge:'New badge!',away:'While you were away:',tap:'Tap to close',sound:'Sound',xpWeek:'XP this week',evolve:'Your companion has grown!'}};
 const G=()=>GS[(S&&S.lang)||'ru']||GS.ru;
-const PETS={dragon:{ru:'Дракон',en:'Dragon',s:['🥚','🦎','🐲','🐉']},wolf:{ru:'Волк',en:'Wolf',s:['🐾','🐕','🐺','🐺']},llama:{ru:'Лама',en:'Llama',s:['🦙','🦙','🦙','🦙']},bunny:{ru:'Зайчик',en:'Bunny',s:['🐰','🐰','🐇','🐇']},panther:{ru:'Пантера',en:'Panther',s:['🐾','🐈‍⬛','🐆','🐆']},elephant:{ru:'Слонёнок',en:'Elephant',s:['🐘','🐘','🐘','🐘']},deer:{ru:'Оленёнок',en:'Deer',s:['🦌','🦌','🦌','🦌']},mouse:{ru:'Мышонок',en:'Mouse',s:['🐭','🐭','🐁','🐁']},eagle:{ru:'Орёл',en:'Eagle',s:['🥚','🐣','🐦','🦅']},lion:{ru:'Лев',en:'Lion',s:['🐾','🐱','🐯','🦁']},hero:{ru:'Герой',en:'Hero',s:['👦','🤺','🥷','🦸']},griffin:{ru:'Грифон',en:'Griffin',s:['🥚','🦅','🦅','🦅']},phoenix:{ru:'Феникс',en:'Phoenix',s:['🥚','🔥','🔥','🔥']},qilin:{ru:'Кирин',en:'Qilin',s:['🥚','🦌','🦌','🦌']},unicorn:{ru:'Единорог',en:'Unicorn',s:['🥚','🦄','🦄','🦄']}};
+const PETS={dragon:{ru:'Дракон',en:'Dragon',s:['🥚','🦎','🐲','🐉']},wolf:{ru:'Волк',en:'Wolf',s:['🐾','🐕','🐺','🐺']},llama:{ru:'Лама',en:'Llama',s:['🦙','🦙','🦙','🦙']},bunny:{ru:'Зайчик',en:'Bunny',s:['🐰','🐰','🐇','🐇']},panther:{ru:'Пантера',en:'Panther',s:['🐾','🐈‍⬛','🐆','🐆']},elephant:{ru:'Слонёнок',en:'Elephant',s:['🐘','🐘','🐘','🐘']},deer:{ru:'Оленёнок',en:'Deer',s:['🦌','🦌','🦌','🦌']},mouse:{ru:'Мышонок',en:'Mouse',s:['🐭','🐭','🐁','🐁']},eagle:{ru:'Орёл',en:'Eagle',s:['🥚','🐣','🐦','🦅']},lion:{ru:'Лев',en:'Lion',s:['🐾','🐱','🐯','🦁']},hero:{ru:'Герой',en:'Hero',s:['👦','🤺','🥷','🦸']},griffin:{ru:'Грифон',en:'Griffin',s:['🥚','🦅','🦅','🦅']},phoenix:{ru:'Феникс',en:'Phoenix',s:['🥚','🔥','🔥','🔥']},qilin:{ru:'Кирин',en:'Qilin',s:['🥚','🦌','🦌','🦌']},unicorn:{ru:'Единорог',en:'Unicorn',s:['🥚','🦄','🦄','🦄']},golddragon:{ru:'Золотой дракон',en:'Golden dragon',s:['🥚','🐉','🐉','🐉']}};
 const stageOf=L=>L<4?0:L<6?1:L<9?2:L<12?3:4;
 const TEAM_GOAL=1500,TEAMB=50;
 const dby=()=>{const d=new Date();d.setDate(d.getDate()-2);return ds(d)};
