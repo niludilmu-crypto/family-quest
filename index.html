@@ -279,9 +279,26 @@ function mouth(mood,y){
  return '<path d="M'+(100-w)+' '+(y-2)+' q'+w+' '+(h*1.6)+' '+(2*w)+' 0 z" fill="#22263a"/><ellipse cx="100" cy="'+(y+h*.45)+'" rx="'+(w*.55)+'" ry="'+(h*.28)+'" fill="#F0607A"/>'}
 const cheeks=(y,o)=>'<ellipse cx="68" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/><ellipse cx="132" cy="'+y+'" rx="9" ry="6" fill="#FF7A90" opacity="'+(o||.45)+'"/>';
 const PIMG={dragon:1,wolf:1,llama:1,bunny:1,panther:1,elephant:1,deer:1,mouse:1,eagle:1,lion:1};let pimgN=0;
+const IBOX={"face-glasses":[1,.398],"face-sunglasses":[1,.375],"hat-cap":[1,.721],"hat-crown":[1,.764],"hat-doppi":[1,.81],"hat-flowers":[1,.804],"hat-wizard":[1,.794],"neck-amulet":[.58,1],"neck-bowtie":[1,.583],"neck-scarf":[.85,1]};
+// per creature, per stage (egg..legendary): hat [x,y(top of head),width], eyes [x,y,glasses width], neck [x,y,width] in 0-200 image units
+const ANCH={eagle:[[100,42,60],[95,57,62,93,90,55,103,118,55],[95,47,55,93,72,50,92,104,52],[93,40,55,95,58,45,85,100,50],[95,36,52,92,52,44,85,90,50]],
+dragon:[[100,58,58],[102,43,74,102,75,80,100,107,55],[105,48,55,105,67,48,106,97,45],[85,48,48,85,60,40,82,104,42],[88,46,44,87,58,34,87,100,40]],
+wolf:[[100,52,62],[103,55,70,103,83,61,105,118,60],[107,55,50,106,73,40,110,112,48],[112,45,44,111,57,34,118,100,44],[120,43,40,125,50,34,122,100,42]],
+llama:[[100,55,62],[98,52,70,98,80,72,100,118,62],[115,50,44,116,65,42,118,105,42],[88,47,42,88,60,38,85,108,42],[84,40,40,84,50,36,82,98,40]],
+bunny:[[100,62,60],[100,52,70,100,85,70,100,117,60],[102,57,46,102,73,38,105,102,44],[100,59,46,100,75,38,103,106,44],[100,52,46,100,70,38,100,100,46]],
+panther:[[100,52,62],[112,38,70,113,65,62,115,108,60],[94,50,50,94,67,36,88,103,44],[72,40,46,72,53,36,74,90,42],[133,38,42,134,50,30,128,82,42]],
+elephant:[[100,55,62],[95,47,66,94,86,70,98,122,60],[93,50,54,93,80,44,92,115,50],[87,44,52,86,70,40,90,103,46],[84,46,54,83,62,44,88,103,46]],
+deer:[[100,48,62],[111,62,62,111,90,70,118,125,55],[83,48,44,83,65,36,82,97,40],[85,41,44,85,53,38,82,95,40],[89,50,36,89,57,30,85,100,38]],
+mouse:[[100,55,62],[100,48,66,102,86,70,104,120,60],[100,47,56,101,64,50,104,115,54],[101,44,56,101,59,50,104,99,50],[106,43,54,106,56,48,108,92,50]],
+lion:[[100,45,64],[100,57,64,100,90,52,106,118,55],[100,57,64,100,90,52,108,118,55],[91,50,56,91,65,46,91,104,52],[91,48,56,91,63,44,90,106,52]]};
 function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(4,st))+1;
- const ai=(c,src,x,y,w)=>'<image class="pacc '+c+'" href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'"/>';
- const acc=(eq.fx?ai('acc-fx',eq.fx,132,6,62):'')+(eq.hat?ai('acc-hat',eq.hat,62,0,76):'')+(eq.face?ai('acc-face',eq.face,6,10,60):'')+(eq.neck?ai('acc-neck',eq.neck,6,132,62):'');
+ const ai=(c,src,x,y,w)=>'<image class="pacc '+c+'" href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+w.toFixed(1)+'"/>',A=(ANCH[t]||[])[n-1];
+ const wear=(src,k)=>{if(!src)return '';if(!A)return k==='hat'?ai('acc-hat',src,62,0,76):k==='face'?ai('acc-face',src,6,10,60):ai('acc-neck',src,6,132,62);if(k!=='hat'&&A.length<9)return '';
+  const key=src.split('/').pop().replace('.webp',''),b=IBOX[key]||[.8,.8];
+  if(k==='hat'){const S=A[2]*.85/b[0],cH=b[1]*S,cy=A[1]+cH*.12-cH/2;return ai('worn',src,A[0]-S/2,cy-S/2,S)}
+  if(k==='face'){const S=A[5]/b[0];return ai('worn',src,A[3]-S/2,A[4]-S/2,S)}
+  const S=A[8]*(key==='neck-scarf'?.85:1)/b[0],cH=b[1]*S,cy=A[7]+(key==='neck-amulet'?cH*.3:key==='neck-scarf'?cH*.4:0);return ai('worn',src,A[6]-S/2,cy-S/2,S)};
+ const acc=wear(eq.neck,'neck')+wear(eq.face,'face')+wear(eq.hat,'hat')+(eq.fx?ai('acc-fx',eq.fx,132,6,62):'');
  return '<svg viewBox="0 0 200 200" class="ch chimg" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="200" height="200" rx="'+(big?22:30)+'"/></clipPath></defs><g class="ch-hop"><image href="img/'+t+'-'+n+(big?'':'-s')+'.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/></g>'+acc+'</svg>'}
 function charSVG(t,st,mood,o){if(PIMG[t])return imgSVG(t,st,o);st=Math.max(0,Math.min(3,st-1));o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
  const H=88; // head centre y
