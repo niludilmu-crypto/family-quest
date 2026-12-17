@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-17l';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-17m';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -503,7 +503,8 @@ function wheelAnim(r){const i=r.i,n=WHEEL.length,seg=360/n,deg=360*5+(360-(i*seg
  setTimeout(()=>{o.querySelector('.wres').textContent=wlab(WHEEL[i],1);sLevel();confetti(120);coinBurst(8,WHEEL[i][0]==='g'?'💎':'🪙');o.onclick=()=>o.remove();setTimeout(()=>o.remove(),6000)},4300)}
 const wlab=(w,long)=>w[0]==='c'?'+'+w[1]+(long?' '+W().coins:'🪙'):w[0]==='g'?'+'+w[1]+'💎':w[0]==='sh'?(long?'🛡 '+(S.lang==='en'?'Streak shield':'Щит серии'):'🛡'):(long?'🌟 '+(S.lang==='en'?'Star treat':'Звёздное угощение'):'🌟');
 const FOOD=[['snack','🍎',10,25,'Перекус','Snack'],['meal','🍲',20,60,'Обед','Meal'],['dinner','🍛',30,80,'Ужин','Dinner'],['feast','🎂',40,100,'Пир','Feast'],['star','🌟',60,100,'Звёздное угощение','Star treat']];
-function full(x){if(!x.fd)return 70;return Math.max(0,Math.round(x.fd.f-(Date.now()-x.fd.t)/864e5*33))}
+function hungerLoss(t0,t1){let t=t0,l=0;const H=36e5;while(t<t1&&l<100){const e=Math.min(t1,(Math.floor(t/H)+1)*H),hr=(new Date(t).getUTCHours()+5)%24;l+=(e-t)/H*(hr>=7&&hr<23?4.5:1);t=e}return l}
+function full(x){if(!x.fd)return 70;return Math.max(0,Math.round(x.fd.f-hungerLoss(x.fd.t,Date.now())))}
 function setFull(x,v){x.fd={f:Math.max(0,Math.min(100,v)),t:Date.now()}}
 const eats=x=>{const c=cur(x);return !!(c&&c.st>0)},hungry=x=>eats(x)&&full(x)<30;
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
