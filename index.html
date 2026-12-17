@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-18e';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-18f';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -395,7 +395,7 @@ function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.
   const key=src.split('/').pop().replace('.webp',''),b=IBOX[key]||[.8,.8];
   if(k==='hat'){const S=A[2]*.85/b[0],cH=b[1]*S,cy=A[1]+cH*.12-cH/2;return ai('worn',src,A[0]-S/2,cy-S/2,S)}
   if(k==='face'){const S=A[5]/b[0];return ai('worn',src,A[3]-S/2,A[4]-S/2,S)}
-  if(key==='neck-scarf'){const S=A[8]*1.55;return ai('worn',src.replace('neck-scarf','neck-scarf-w'),A[6]-S/2,A[7]-S*.3,S)}const S=A[8]/b[0],cH=b[1]*S,cy=A[7]+(key==='neck-amulet'?cH*.3:key==='neck-scarf'?cH*.4:0);return ai('worn',src,A[6]-S/2,cy-S/2,S)};
+  if(key==='neck-scarf'){const S=A[8]*1.55;return ai('worn',src.replace('neck-scarf','neck-scarf-w'),A[6]-S/2,A[7]-S*.3+6,S)}const S=A[8]/b[0],cH=b[1]*S,cy=A[7]+(key==='neck-amulet'?cH*.3:key==='neck-scarf'?cH*.4:0);return ai('worn',src,A[6]-S/2,cy-S/2,S)};
  const acc=wear(eq.neck,'neck')+wear(eq.face,'face')+wear(eq.hat,'hat')+(eq.fx?ai('acc-fx',eq.fx,132,6,62):'');
  return '<svg viewBox="0 0 200 200" class="ch chimg" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="200" height="200" rx="'+(big?22:30)+'"/></clipPath></defs><g class="ch-hop"><image href="img/'+t+'-'+n+(o&&o.sick&&SICKI[t]?'-sick':'')+(big?'':'-s')+'.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"/></g>'+acc+'</svg>'}
 function charSVG(t,st,mood,o){if(PIMG[t])return imgSVG(t,st,o);st=Math.max(0,Math.min(3,st-1));o=o||{};curT=CH[t]?t:'dragon';const c=CH[t]||CH.dragon,s=[.62,.76,.9,1][st],big=st<2;let back='',body='',head='',front='';
