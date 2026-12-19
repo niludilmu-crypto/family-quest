@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-18g';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-20a';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -560,7 +560,7 @@ let pday=null;
 function pastCard(){const en=S.lang==='en',H=S.hist||{},days=Object.keys(H).sort().reverse();if(!days.length)return '<h3>📅 '+(en?'Past days':'Прошлые дни')+'</h3><p class="note">'+(en?'Days appear here after midnight.':'Дни появятся здесь после полуночи.')+'</p>';
  if(!pday||!H[pday])pday=days[0];const h0=H[pday],dw=new Date(pday+'T12:00:00').getDay();
  let h='<h3>📅 '+(en?'Past days: mark what was done':'Прошлые дни: отметить сделанное')+'</h3><p class="note">'+(en?'Approving a task gives its coins and XP and returns the fine.':'Если засчитать дело, ребёнок получит монеты и XP, а штраф вернётся.')+'</p><div class="pdays">'+days.map(x=>'<button class="sm '+(x===pday?'ok':'ghost')+'" data-a="pday" data-id="'+x+'">'+x.slice(8)+'.'+x.slice(5,7)+'</button>').join('')+'</div>';
- S.kids.forEach(k=>{const st=h0.st[k.id]||{},pen=h0.pen[k.id]||{},ts=k.tasks.filter(t=>onDow(t,dw)&&st[t.id]!=='ok');
+ S.kids.forEach(k=>{const st=h0.st[k.id]||{},pen=h0.pen[k.id]||{},ts=k.tasks.filter(t=>onDow(t,dw)&&!(t.since&&pday<t.since)&&st[t.id]!=='ok');
   h+='<h4>'+esc(k.name)+'</h4><div class="list">'+(ts.length?ts.map(t=>'<div class="row"><p>'+esc(tx(t.t))+'<small>'+(st[t.id]==='p'?'⏳ '+(en?'was waiting':'ждало проверки')+' · ':'')+(pen[t.id]?'⛔ −'+pen[t.id]:'')+'</small></p><button class="ok sm" data-a="pok" data-k="'+k.id+'" data-id="'+t.id+'">'+(en?'Count it':'Засчитать')+'</button></div>').join(''):'<p class="note">'+(en?'All done ✓':'Всё сделано ✓')+'</p>')+'</div>'});
  const shn=(S.shared||[]).filter(t=>onDow(t,dw)&&!(h0.sst[t.id]&&h0.sst[t.id].s==='ok'));
  if(shn.length)h+='<h4>🏠 '+(en?'Shared':'Общие')+'</h4><div class="list">'+shn.map(t=>'<div class="row"><p>'+esc(tx(t.t))+(h0.tf[t.id]?'<small>🗑 −'+h0.tf[t.id]+' '+(en?'each':'каждому')+'</small>':'')+'</p><span class="hb">'+S.kids.map(k=>'<button class="ghost sm" data-a="psok" data-k="'+k.id+'" data-id="'+t.id+'">'+esc(k.name)+'</button>').join('')+'</span></div>').join('')+'</div>';
@@ -686,7 +686,7 @@ function migrate2(d){if(d.mv===1)return;const gone=['Убрал туалет','�
  if(!d.shared)d.shared=SH_DEF.map(([id,ru,en,xp,c,tr])=>Object.assign({id:'sh_'+id,t:{ru,en},xp,c},tr?{trash:1}:{}));d.sst=d.sst||{};d.hist=d.hist||{};d.gifts=d.gifts||[];d.mv=1}
 const onDow=(t,dw)=>!t.dw||!t.dw.length||t.dw.includes(dw);
 function closeDay(d){const day=d.day;if(!day||!d.kids)return;const dw=new Date(day+'T12:00:00').getDay(),H={st:{},sst:JSON.parse(JSON.stringify(d.sst||{})),pen:{},tf:{}};d.hist=d.hist||{};
- d.kids.forEach(k=>{H.st[k.id]=Object.assign({},k.st);H.pen[k.id]={};k.tasks.forEach(t=>{if(t.m&&onDow(t,dw)&&k.st[t.id]!=='ok'&&t.c>0){k.coins-=t.c;H.pen[k.id][t.id]=t.c;log(d,k,'⛔ '+tx(t.t)+' ('+day.slice(8)+'.'+day.slice(5,7)+')',-t.c)}})});
+ d.kids.forEach(k=>{H.st[k.id]=Object.assign({},k.st);H.pen[k.id]={};k.tasks.forEach(t=>{if(t.m&&onDow(t,dw)&&!(t.since&&day<t.since)&&k.st[t.id]!=='ok'&&t.c>0){k.coins-=t.c;H.pen[k.id][t.id]=t.c;log(d,k,'⛔ '+tx(t.t)+' ('+day.slice(8)+'.'+day.slice(5,7)+')',-t.c)}})});
  (d.shared||[]).forEach(t=>{if(!t.trash||!onDow(t,dw))return;const z=(d.sst||{})[t.id];if(z&&(z.s==='ok'||z.s==='p'))return;H.tf[t.id]=t.c;d.kids.forEach(k=>{k.coins-=t.c;log(d,k,'🗑 '+tx(t.t)+' — '+'никто не сделал'+' ('+day.slice(8)+'.'+day.slice(5,7)+')',-t.c)})});
  d.hist[day]=H;Object.keys(d.hist).sort().slice(0,-10).forEach(k=>delete d.hist[k])}
 function rewardX(d,x,t,label,day){const s0=snap(x);addXP(d,x,t.xp);x.coins+=t.c;pts(x,t.c);log(d,x,label,t.c);x.dd=x.dd||{};const dk=day||today();x.dd[dk]=(x.dd[dk]||0)+1;
