@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-21a';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-21b';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -283,6 +283,15 @@ h4.gh{display:flex;align-items:center;justify-content:space-between}.gp{font-siz
 .petstage:active{transform:scale(.97)}
 .tabbar button span .uic{width:30px;height:30px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.tabbar button span{height:30px;display:grid;place-items:center}.tabbar button:not(.on) .uic{opacity:.75;filter:saturate(.7) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .ghl{display:inline-flex;align-items:center;gap:8px}.ghl .uic{width:34px;height:34px;object-fit:contain}
+.cheer{position:fixed;left:50%;bottom:84px;z-index:10002;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);animation:cheer 2.1s ease forwards}
+.cheer .mini{width:96px;height:96px;display:block;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:hop .45s ease-in-out .35s 3}
+.cheer .mini svg{width:100%;height:100%}
+.cheer b{order:-1;background:#fff;color:#1a1f3a;border-radius:14px;padding:4px 12px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3);margin-bottom:8px}
+@keyframes cheer{0%{transform:translate(-50%,140px);opacity:0}15%{transform:translate(-50%,0);opacity:1}82%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,140px);opacity:0}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-22px) scale(.95,1.05)}70%{transform:translateY(0) scale(1.08,.92)}}
+.fly{position:fixed;z-index:10001;font-size:24px;pointer-events:none;transform:translate(-50%,-50%);animation:fly .85s cubic-bezier(.5,0,.7,1) forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6);opacity:.9}}
+.cp.bump{animation:bump .3s ease}@keyframes bump{50%{transform:scale(1.25)}}
 </style></head><body>
 <header><div><div><h1 id="ttl">Herohood</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -529,6 +538,8 @@ function season(){const t=today(),m=+t.slice(5,7);if(t>='2027-02-08'&&t<='2027-0
 function seasonFx(){let el=document.getElementById('season');const s=season();if(el&&el.dataset.s===s)return;if(el)el.remove();if(RM())return;
  const E={snow:['❄','❅','❆'],spring:['🌸','🌼','🍃'],summer:['✨','🦋'],autumn:['🍂','🍁'],ramadan:['🌙','⭐','✨'],eid:['🎉','✨','🌙','🎈']}[s];
  el=document.createElement('div');el.id='season';el.dataset.s=s;el.setAttribute('aria-hidden','true');let h='';for(let i=0;i<18;i++){h+='<span style="left:'+(Math.random()*100).toFixed(1)+'%;animation-delay:-'+(Math.random()*14).toFixed(1)+'s;animation-duration:'+(10+Math.random()*8).toFixed(1)+'s;font-size:'+(12+Math.random()*12|0)+'px">'+E[i%E.length]+'</span>'}el.innerHTML=h;document.body.prepend(el)}
+function petCheer(){if(RM())return;const id=myKid();const k=id&&S.kids.find(x=>x.id===id);const C=k&&cur(k);if(!C||!PIMG[C.t])return;document.querySelectorAll('.cheer').forEach(x=>x.remove());const o=document.createElement('div');o.className='cheer';o.innerHTML='<span class="mini">'+charSVG(C.t,C.st,3)+'</span><b>'+(S.lang==='en'?'Yay!':['Ура!','Молодец!','Так держать!','Супер!'][Math.random()*4|0])+'</b>';document.body.append(o);setTimeout(()=>o.remove(),2200)}
+function flyCoins(n,em){if(RM()||n<=0)return;const t=document.querySelector(em==='💎'?'.cp.gem':'.cp.coin');if(!t)return coinBurst(Math.min(n,12),em);const r=t.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;for(let i=0;i<Math.min(n,12);i++){const c=document.createElement('span');c.className='fly';c.textContent=em||'🪙';const sx=innerWidth/2+(Math.random()-.5)*160,sy=innerHeight*.55+(Math.random()-.5)*80;c.style.left=sx+'px';c.style.top=sy+'px';c.style.setProperty('--dx',(tx-sx)+'px');c.style.setProperty('--dy',(ty-sy)+'px');c.style.animationDelay=(i*70)+'ms';document.body.append(c);setTimeout(()=>{c.remove();t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')},900+i*70)}}
 function coinBurst(n,em){if(RM())return;for(let i=0;i<n;i++){const c=document.createElement('span');c.className='burst';c.textContent=em||'🪙';const a=Math.random()*Math.PI*2,r=90+Math.random()*120;c.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');c.style.setProperty('--dy',(Math.sin(a)*r-60).toFixed(0)+'px');c.style.animationDelay=(i*35)+'ms';document.body.append(c);setTimeout(()=>c.remove(),1500+i*35)}}
 function hatchAnim(k,from,to){const egg=from===0,name=esc(k.pet.n),o=document.createElement('div');o.className='hatch'+(egg?' egg':' evo');
  o.innerHTML='<div class="hbox"><div class="himg old"><img src="img/'+k.pet.t+'-'+(from+1)+'.jpg" alt=""></div><div class="himg new"><img src="img/'+k.pet.t+'-'+(to+1)+'.jpg" alt=""></div><div class="flash"></div><b>'+(egg?(S.lang==='en'?name+' has hatched!':name+' вылупился!'):(S.lang==='en'?name+' has grown!':name+' вырос!'))+'</b><small>'+G().tap+'</small></div>';
@@ -710,7 +721,7 @@ function celebrateMine(){const id=myKid();if(!id||isParent())return;const k=S.ki
  const sk='fq-stg-'+myId+'-'+id+(C&&(C.z||(k.pet&&k.pet.x0!=null))?'-'+C.t:'');let ps=null;try{ps=localStorage.getItem(sk)}catch(e){}if(C&&PIMG[C.t]){const pv=ps===null?(C.z?now.st:0):+ps;try{localStorage.setItem(sk,now.st)}catch(e){}if(now.st>pv){hatchAnim({pet:{t:C.t,n:C.n}},pv,now.st);return}}
  if(!s)return;const g=G(),dx=now.xp-s.xp,dc=now.coins-s.coins,nb=now.b.filter(b=>!s.b.includes(b));if(dx<=0&&!nb.length)return;
  const lines=[];if(dx>0)lines.push('+'+dx+' XP');if(dc>0)lines.push('+'+dc+' '+W().coins);nb.forEach(id=>{const b=BADGES.find(x=>x[0]===id);if(b)lines.push(b[1]+' '+(S.lang==='en'?b[3]:b[2]))});
- const up=lvl(now.xp)>lvl(s.xp);haptic();confetti(up?160:80);if(up||nb.length)sLevel();else sCoin();
+ const up=lvl(now.xp)>lvl(s.xp);haptic();confetti(up?160:80);if(!up&&!nb.length&&dc>0){sCoin();flyCoins(dc);toast(lines.join(' · '));return}if(up||nb.length)sLevel();else sCoin();
  bigPop(up?(C?'<span class="mini popch">'+charSVG(C.t,now.st,3)+'</span>':'🎉'):nb.length?'🏅':'🪙',up?(now.st>s.st?g.evolve:g.lvUp+' '+lvl(now.xp)):nb.length?g.newBadge:g.away,lines)}
 
 const snap=x=>({pan:Object.assign({},x.pan||{}),c:x.coins,xp:x.xp,g:x.gems||0,w:wPts(x),m:mPts(x),wk:wkXp(x)});
@@ -825,7 +836,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a,id=b.dataset.id,w=W();
  const K=d=>d.kids.find(q=>q.id===(b.dataset.k||sel));
  if(a==='sel'){sel=id;render();window.scrollTo(0,0)}
- else if(a==='sdo')act(d=>{const k=d.kids.find(q=>q.id===d.who[myId]);if(!k)return false;d.sst=d.sst||{};if(d.sst[id])return false;d.sst[id]={k:k.id,s:'p'}},w.sent);
+ else if(a==='sdo')act(d=>{const k=d.kids.find(q=>q.id===d.who[myId]);if(!k)return false;d.sst=d.sst||{};if(d.sst[id])return false;d.sst[id]={k:k.id,s:'p'}},()=>{petCheer();return w.sent});
  else if(a==='sok')act(d=>{if(!d.parents[myId])return false;const z=(d.sst||{})[id],t=(d.shared||[]).find(q=>q.id===id);if(!z||z.s!=='p'||!t)return false;const x=d.kids.find(q=>q.id===z.k);if(!x)return false;z.s='ok';rewardX(d,x,t,'🏠 '+tx(t.t));return x.name},n=>{sCoin();confetti(80);return '✓ '+n});
  else if(a==='sno')act(d=>{if(!d.parents[myId])return false;if(!d.sst||!d.sst[id]||d.sst[id].s!=='p')return false;delete d.sst[id]},w.rejected);
  else if(a==='pday'){pday=id;render()}
@@ -863,7 +874,7 @@ document.addEventListener('click',e=>{
  else if(a==='iam')act(d=>{d.who[myId]=id;delete d.parents[myId]});
  else if(a==='iparent'||a==='mno0')askPin(w.pinT,()=>act(d=>{d.parents[myId]=myName||'1';delete d.who[myId]}));
  else if(a==='leave')act(d=>{delete d.parents[myId]});
- else if(a==='do')act(d=>{const k=K(d);if(d.who[myId]!==k.id||k.st[id])return false;k.st[id]='p';if(!k.pt||k.pt.d!==today())k.pt={d:today(),h:{}};k.pt.h[id]=new Date().getHours()},w.sent);
+ else if(a==='do')act(d=>{const k=K(d);if(d.who[myId]!==k.id||k.st[id])return false;k.st[id]='p';if(!k.pt||k.pt.d!==today())k.pt={d:today(),h:{}};k.pt.h[id]=new Date().getHours()},()=>{petCheer();return w.sent});
  else if(a==='undo')act(d=>{const k=K(d);if(k.st[id]!=='p')return false;delete k.st[id]});
  else if(a==='ok')act(d=>{if(!d.parents[myId])return false;const x=K(d);const up=approve(d,x,id);return up?x.name:''},n=>{sCoin();haptic();confetti(n?140:50);return n?f(w.lvUp,n):w.approve+' ✓'});
  else if(a==='okall')act(d=>{if(!d.parents[myId])return false;let up=[];d.kids.forEach(x=>x.tasks.forEach(t=>{if(x.st[t.id]==='p'&&approve(d,x,t.id))up.push(x.name)}));return up.join(', ')},n=>{sCoin();haptic();confetti(120);return n?f(w.lvUp,n):w.approve+' ✓'});
