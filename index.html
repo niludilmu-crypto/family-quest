@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-20b';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-20c';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -264,6 +264,16 @@ h4.gh{display:flex;align-items:center;justify-content:space-between}.gp{font-siz
 .chk.on{background:linear-gradient(135deg,#2ee6d6,#7cf29a);border-color:transparent;color:#05202a;cursor:default}.chk.wait{border-color:#ffb020;background:rgba(255,176,32,.12);font-size:18px}
 .row.done{opacity:.62}.row.done p{text-decoration:none}
 .mtag{background:rgba(255,90,90,.14)!important;color:#ff9a9a!important;font-weight:700}.btag{display:inline-block;margin-left:6px;font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(255,197,61,.14);color:#ffd27a;vertical-align:middle;font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px 9px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:center}
+.scard.on{border-color:#2ee6d6;box-shadow:0 0 0 1px #2ee6d6,0 0 18px rgba(46,230,214,.25)}.scard.own{border-color:rgba(124,242,154,.45)}
+.scard b{font-size:12px;line-height:1.2;min-height:29px;display:flex;align-items:center}.scard small{font-size:10px;opacity:.7}.scard>button.sm{width:100%;padding:6px 4px}
+.simg{position:relative;width:100%;aspect-ratio:1;border:0;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),rgba(255,255,255,.02));display:grid;place-items:center;padding:6px;box-shadow:none;cursor:pointer;overflow:hidden}
+.simg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.simg.bgi{padding:0}.simg.bgi img{width:100%;height:100%;object-fit:cover;filter:none}.simg span{font-size:38px}
+.simg .try{position:absolute;left:4px;right:4px;bottom:4px;font-style:normal;font-size:10px;font-weight:700;padding:2px 0;border-radius:8px;background:rgba(10,14,36,.7);color:#bff}
+.sbadge{position:absolute;top:4px;right:4px;z-index:2;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:#2ee6d6;color:#05202a}.sbadge.own{background:#7cf29a}
+.tryo .zbox{width:min(340px,92vw)}.tryo .pet{margin:0 0 10px;padding:0;background:none;border:0;box-shadow:none}.tryo .petstage{pointer-events:none}
+@media(max-width:360px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header><div><div><h1 id="ttl">Herohood</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -662,12 +672,16 @@ function weekCard(){const g=G(),w=W(),ks=S.kids.slice().sort((a,b)=>wkXp(b)-wkXp
  '<div class="row" style="display:block"><p>🤝 '+g.teamH+': '+sum+' / '+TEAM_GOAL+' XP<small>'+g.teamN.replace('{g}',TEAM_GOAL).replace('{b}',TEAMB)+(S.team&&S.team.w===WK()?' · ✓':'')+'</small></p><div class="bar"><i style="width:'+pct+'%;background:var(--ok)"></i></div></div></div>'}
 function badgeCard(k){const g=G(),b=k.badges||{};
  return '<h2>'+g.badgesH+' · '+Object.keys(b).length+'/'+BADGES.length+'</h2><div class="badges">'+BADGES.map(x=>'<div class="bdg'+(b[x[0]]?'':' locked')+'" title="'+esc(S.lang==='en'?x[5]:x[4])+'"><span>'+(b[x[0]]?x[1]:'🔒')+'</span><b>'+esc(S.lang==='en'?x[3]:x[2])+'</b><small>'+esc(S.lang==='en'?x[5]:x[4])+' · +'+x[7]+'💎</small></div>').join('')+'</div>'}
-function shopCard(k){const g=G(),inv=k.inv||[],eq=k.eq||{};
- return '<h2>💎 '+g.shopH+' · '+(k.gems||0)+'</h2><div class="list">'+SHOP.map(s=>{const has=inv.includes(s.id),on=s.slot&&eq[s.slot]===s.id;let b;
-  if(s.use)b='<button class="sm" data-a="gbuy" data-id="'+s.id+'"'+((k.gems||0)<s.p||(k.shield||0)>=2?' disabled':'')+'>'+g.buy+' · '+s.p+'💎</button>';
+function shopCard(k){const g=G(),inv=k.inv||[],eq=k.eq||{},en=S.lang==='en',gm=k.gems||0;
+ const CATS=[['hat',en?'Hats':'Шапки'],['face',en?'Glasses':'Очки'],['neck',en?'Neck':'На шею'],['fx',en?'Effects':'Эффекты'],['skin',en?'Styles':'Стиль'],['bg',en?'Backgrounds':'Фоны'],['use',en?'Useful':'Полезное']];
+ const card=s=>{const has=inv.includes(s.id),on=s.slot&&eq[s.slot]===s.id,img=s.img||s.bgi;let b;
+  if(s.use)b='<button class="sm" data-a="gbuy" data-id="'+s.id+'"'+(gm<s.p||(k.shield||0)>=2?' disabled':'')+'>'+s.p+'💎</button>';
   else if(has)b='<button class="sm '+(on?'ghost':'ok')+'" data-a="equip" data-id="'+s.id+'">'+(on?g.off:g.wear)+'</button>';
-  else b='<button class="sm" data-a="gbuy" data-id="'+s.id+'"'+((k.gems||0)<s.p?' disabled':'')+'>'+g.buy+' · '+s.p+'💎</button>';
-  return '<div class="row"><p>'+(s.img?'<img class="si" src="'+s.img+'" alt="">':s.bgi?'<img class="si sib" src="'+s.bgi+'" alt="">':s.e?s.e+' ':'')+esc(s[S.lang]||s.ru)+(s.use?'<small>'+(S.lang==='en'?'Saves your streak if you miss 1 day (max 2)':'Спасает серию при одном пропуске (максимум 2)')+'</small>':'')+'</p>'+b+'</div>'}).join('')+'</div>'}
+  else b='<button class="sm" data-a="gbuy" data-id="'+s.id+'"'+(gm<s.p?' disabled':'')+'>'+s.p+'💎</button>';
+  return '<div class="scard'+(on?' on':'')+(has&&!on?' own':'')+'">'+(on?'<span class="sbadge">'+(en?'On':'Надето')+'</span>':has?'<span class="sbadge own">'+(en?'Yours':'Твоё')+'</span>':'')+'<button class="simg'+(s.bgi?' bgi':'')+'" '+(s.slot&&k.pet?'data-a="try" data-id="'+s.id+'"':'tabindex="-1"')+' aria-label="'+esc(s[S.lang]||s.ru)+'">'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<span>'+(s.e||'✨')+'</span>')+(s.slot&&k.pet&&!on?'<i class="try">👁 '+(en?'Try':'Примерить')+'</i>':'')+'</button><b>'+esc(s[S.lang]||s.ru)+'</b>'+(s.use?'<small>'+(en?'Saves your streak once (max 2)':'Спасает серию 1 раз (макс. 2)')+'</small>':'')+b+'</div>'};
+ return '<h2>💎 '+g.shopH+' <span class="zc">'+gm+' 💎</span></h2>'+CATS.map(([c,t])=>{const it=SHOP.filter(s=>c==='use'?s.use:s.slot===c);return it.length?'<h4>'+t+'</h4><div class="sgrid">'+it.map(card).join('')+'</div>':''}).join('')}
+function tryOn(k,id){const it=shopItem(id);if(!it||!it.slot||!k.pet)return;const C=cur(k),en=S.lang==='en',eq=Object.assign({},k.eq||{},{[it.slot]:id}),im=x=>x&&shopItem(x)?(shopItem(x).img||''):'',em=x=>x&&shopItem(x)?(shopItem(x).e||''):'',bgi=eq.bg&&shopItem(eq.bg)&&shopItem(eq.bg).bgi,sk=eq.skin&&shopItem(eq.skin)?' sk-'+shopItem(eq.skin).sk:'';
+ const o=document.createElement('div');o.className='zinfo tryo';o.innerHTML='<div class="zbox"><section class="pet pimg'+(bgi?' hasbg':'')+sk+'"'+(bgi?' style="--petbg:url('+bgi+')"':'')+'><div class="arch" style="--archbg:'+(bgi?'url('+bgi+') center/cover':'none')+'"><div class="petstage mood-3">'+charSVG(C.t,C.st,3,{eq:PIMG[C.t]?{hat:im(eq.hat),face:im(eq.face),neck:im(eq.neck),fx:im(eq.fx)}:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+'</div></div></section><b>'+esc(it[S.lang]||it.ru)+'</b><p>'+((k.inv||[]).includes(id)?(en?'You already have it.':'Это уже есть у тебя.'):(en?'Price: ':'Цена: ')+it.p+' 💎')+'</p><small>'+G().tap+'</small></div>';o.onclick=()=>o.remove();document.body.append(o)}
 // ---- celebrations ----
 let actx=null;const sndOn=()=>{try{return localStorage.getItem('fq-snd')!=='0'}catch(e){return true}};
 document.addEventListener('pointerdown',()=>{try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)()}if(actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
@@ -810,6 +824,7 @@ document.addEventListener('click',e=>{
  else if(a==='gback')act(d=>{if(!d.parents[myId])return false;const g=(d.gifts||[]).find(q=>q.id===id);if(!g||g.back)return false;const f=d.kids.find(q=>q.id===g.f),t=d.kids.find(q=>q.id===g.t);if(!f||!t)return false;t.coins-=g.c;f.coins+=g.c;g.back=1;log(d,t,'🤝 '+(S.lang==='en'?'Returned to ':'Возвращено: ')+f.name,-g.c);log(d,f,'🤝 '+(S.lang==='en'?'Returned from ':'Вернул ')+t.name,g.c)},'↩️ ✓');
  else if(a==='tm')act(d=>{if(!d.parents[myId])return false;const x=K(d),t=x&&x.tasks.find(q=>q.id===id);if(!t)return false;if(t.m)delete t.m;else t.m=1},'✓');
  else if(a==='delsh')act(d=>{if(!d.parents[myId])return false;d.shared=(d.shared||[]).filter(q=>q.id!==id)},'✓');
+ else if(a==='try'){const k=S.kids.find(q=>q.id===sel);if(k)tryOn(k,id)}
  else if(a==='tab'){curTab=id;try{localStorage.setItem('fq-tab',id)}catch(e){};document.querySelectorAll('[data-tabp]').forEach(x=>x.classList.toggle('on',x.dataset.tabp===id));document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x.dataset.id===id));window.scrollTo({top:0,behavior:'smooth'});haptic()}
  else if(a==='zinfo'){const k=S.kids.find(q=>q.id===b.dataset.k);if(k)zInfo(k,id)}
  else if(a==='cure')act(d=>{const x=d.kids.find(q=>q.id===(d.parents[myId]?sel:d.who[myId]));if(!x)return false;markSick(x);if(!x.sick||x.coins<30)return false;x.coins-=30;x.sick=null;x.sickSt=null;setFull(x,Math.max(full(x),30));log(d,x,'💊 '+(S.lang==='en'?'Medicine':'Лекарство'),-30)},()=>'💚 '+(S.lang==='en'?'Healthy again!':'Выздоровел!'));
