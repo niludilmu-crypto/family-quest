@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-20d';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-21a';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -281,6 +281,8 @@ h4.gh{display:flex;align-items:center;justify-content:space-between}.gp{font-siz
 .food small.fullr{display:flex!important;width:100%;justify-content:space-between;align-items:center;font-weight:800}.foodb p{grid-column:1/-1;font-size:12px!important;font-weight:600;opacity:.8}.fullr b{font-size:15px}
 .food .bar{height:12px;border-radius:99px}.foodb{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.foodb button{justify-content:flex-start;padding:8px 10px}
 .petstage:active{transform:scale(.97)}
+.tabbar button span .uic{width:30px;height:30px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}.tabbar button span{height:30px;display:grid;place-items:center}.tabbar button:not(.on) .uic{opacity:.75;filter:saturate(.7) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ghl{display:inline-flex;align-items:center;gap:8px}.ghl .uic{width:34px;height:34px;object-fit:contain}
 </style></head><body>
 <header><div><div><h1 id="ttl">Herohood</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -750,6 +752,7 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 let pinCb=null;
 function askPin(title,cb){$('#mt').textContent=title;$('#mi').value='';$('#mn').textContent='';$('#modal').classList.add('show');$('#mi').focus();pinCb=cb}
 
+const UIC={tasks:'tab-tasks',shop:'tab-shop',rank:'tab-rank',rules:'tab-rules',parent:'tab-parent',g_s:'grp-study',g_r:'grp-prayer',g_h:'grp-home'};const uic=(k,e)=>UIC[k]?'<img class="uic" src="img/ui/'+UIC[k]+'.webp" alt="">':e;
 let curTab=(()=>{try{return localStorage.getItem('fq-tab')||''}catch(e){return ''}})();
 function render(){
  if(!S)return;const w=W();document.documentElement.lang=S.lang;
@@ -771,7 +774,7 @@ function render(){
  if(!own)h+='<p class="note">'+w.notMine+'</p>';
  const tdAll=TD(k),tdOk=tdAll.filter(t=>k.st[t.id]==='ok').length;h+='<h2>'+w.tasksH+' <span class="zc">'+tdOk+'/'+tdAll.length+'</span></h2><div class="tbar"><i style="width:'+(tdAll.length?Math.round(tdOk/tdAll.length*100):0)+'%"></i></div>';
  ['s','r','h','b','o'].forEach(g=>{const ts=TD(k).filter(t=>(t.g||'o')===g).sort((a,b)=>(k.st[a.id]==='ok')-(k.st[b.id]==='ok'));if(!ts.length)return;const gok=ts.filter(t=>k.st[t.id]==='ok').length;
-  h+='<h4 class="gh">'+w.g[g]+'<span class="gp'+(gok===ts.length?' full':'')+'">'+gok+'/'+ts.length+'</span></h4><div class="list">'+ts.map(t=>{const s=k.st[t.id];let btn;
+  h+='<h4 class="gh"><span class="ghl">'+(UIC['g_'+g]?uic('g_'+g,''):'')+w.g[g]+'</span><span class="gp'+(gok===ts.length?' full':'')+'">'+gok+'/'+ts.length+'</span></h4><div class="list">'+ts.map(t=>{const s=k.st[t.id];let btn;
    if(s==='ok')btn='<span class="chk on" aria-label="'+w.ok+'">✓</span>';
    else if(P)btn=(s==='p'?'<span class="hb"><button class="ok sm" data-a="ok" data-k="'+k.id+'" data-id="'+t.id+'">'+w.approve+'</button><button class="ghost sm" data-a="no" data-k="'+k.id+'" data-id="'+t.id+'">'+w.reject+'</button></span>':'<button class="ok sm" data-a="ok" data-k="'+k.id+'" data-id="'+t.id+'">✓</button>');
    else if(!own)btn=s==='p'?'<span class="pill" style="color:var(--ac)">…</span>':'';
@@ -814,7 +817,7 @@ function render(){
  const pendN=P?S.kids.reduce((a,x)=>a+x.tasks.filter(t=>x.st[t.id]==='p').length,0)+Object.values(S.sst||{}).filter(z=>z.s==='p').length+S.req.length:0;
  const TABS=[['home','🏠',S.lang==='en'?'Home':'Главная'],['tasks','✅',S.lang==='en'?'Tasks':'Дела'],['shop','🛍',S.lang==='en'?'Shop':'Магазин'],['rank','🏆',S.lang==='en'?'Ranking':'Рейтинг'],['rules','📜',S.lang==='en'?'Rules':'Правила']].concat(P?[['parent','👨‍👩‍👦',S.lang==='en'?'Parent':'Родитель']]:[]);
  if(!TABS.some(t=>t[0]===curTab))curTab=P?'parent':'home';
- h=hh+TB.map(([id,c])=>'<div class="tabp'+(id===curTab?' on':'')+'" data-tabp="'+id+'">'+c+'</div>').join('')+'<nav class="tabbar">'+TABS.map(([id,e,l])=>'<button class="'+(id===curTab?'on':'')+'" data-a="tab" data-id="'+id+'"><span>'+e+'</span><small>'+l+'</small>'+(id==='parent'&&pendN?'<b class="tbn">'+pendN+'</b>':'')+(id==='tasks'&&!P&&own?'<b class="tbn ok">'+(TD(k).length-TD(k).filter(t=>k.st[t.id]==='ok').length||'✓')+'</b>':'')+'</button>').join('')+'</nav>';
+ h=hh+TB.map(([id,c])=>'<div class="tabp'+(id===curTab?' on':'')+'" data-tabp="'+id+'">'+c+'</div>').join('')+'<nav class="tabbar">'+TABS.map(([id,e,l])=>'<button class="'+(id===curTab?'on':'')+'" data-a="tab" data-id="'+id+'"><span>'+uic(id,e)+'</span><small>'+l+'</small>'+(id==='parent'&&pendN?'<b class="tbn">'+pendN+'</b>':'')+(id==='tasks'&&!P&&own?'<b class="tbn ok">'+(TD(k).length-TD(k).filter(t=>k.st[t.id]==='ok').length||'✓')+'</b>':'')+'</button>').join('')+'</nav>';
  $('#app').innerHTML=h;celebrateMine()}
 
 document.addEventListener('change',e=>{const el=e.target.closest('[data-dw]');if(!el||!S)return;const id=el.dataset.dw,val=el.value;act(d=>{if(!d.parents[myId])return false;const k=d.kids.find(q=>q.id===sel);const t=k&&k.tasks.find(z=>z.id===id);if(!t)return false;if(val)t.dw=val.split(',').map(Number);else delete t.dw},'📅 ✓')});
