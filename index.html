@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-21i';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-22a';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -301,6 +301,7 @@ h4.gh{display:flex;align-items:center;justify-content:space-between}.gp{font-siz
 .row.cheat{background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(244,114,182,.2));border-color:#fbbf24}.row.cheat .ce{font-size:34px;float:left;margin-right:10px;animation:hop 1.2s ease-in-out infinite}
 .dbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dbtn button{flex:1;min-width:52px}
 .row.bday{background:linear-gradient(135deg,rgba(244,114,182,.3),rgba(167,139,250,.3));border-color:#f472b6}.row.bday .ce{font-size:34px;float:left;margin-right:10px;animation:hop 1.2s ease-in-out infinite}
+.fito .zbox{max-width:380px}.fitbox .pet{margin:8px 0}.fitp{touch-action:none;cursor:grab}.fitsl,.fitar,.fitok,.fitk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.fitsl button,.fitar button,.fitok button{flex:1;min-width:44px}.fitsl button.on{background:var(--ac);color:#fff}.fitk button{flex:1}
 </style></head><body>
 <header><div><div><h1 id="ttl">Herohood</h1><p class="sub" id="date"></p></div><div class="hb"><button class="ghost sm" data-a="snd" id="sbtn" aria-label="Sound">🔊</button><button class="ghost sm" data-a="lang" id="lbtn">EN</button></div></div></header>
 <main id="app"><p class="note" style="margin-top:70px;text-align:center">Загрузка…</p></main>
@@ -441,7 +442,7 @@ unicorn:[[100,48,62],[85,84,52,85,105,42,81,130,44],[89,58,52,89,67,44,85,112,44
 golddragon:[[100,46,64],[98,58,62,98,79,56,98,115,50],[91,53,54,91,67,46,88,112,44],[83,43,38,83,53,30,78,98,36],[81,44,34,80,53,26,74,98,34]],
 lion:[[100,45,64],[100,57,64,100,90,52,106,118,55],[100,57,64,100,90,52,108,118,55],[91,50,56,91,65,46,91,104,52],[91,48,56,91,63,44,90,106,52]]};
 function imgSVG(t,st,o){const big=!!o,eq=(o&&o.eq)||{},id='pc'+(++pimgN),n=Math.max(0,Math.min(4,st))+1;
- const ai=(c,src,x,y,w)=>'<image class="pacc '+c+'" href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+w.toFixed(1)+'"/>',A=(ANCH[t]||[])[n-1];
+ const ai=(c,src,x,y,w)=>'<image class="pacc '+c+'" href="'+src+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+w.toFixed(1)+'"/>',A=(AOV&&AOV.t===t&&AOV.n===n&&AOV.a)||(S&&S.anch&&S.anch[t]&&S.anch[t][n])||(ANCH[t]||[])[n-1];
  const wear=(src,k)=>{if(!src)return '';if(!A)return k==='hat'?ai('acc-hat',src,62,0,76):k==='face'?ai('acc-face',src,6,10,60):ai('acc-neck',src,6,132,62);if(k!=='hat'&&A.length<9)return '';
   const key=src.split('/').pop().replace('.webp',''),b=IBOX[key]||[.8,.8];
   if(k==='hat'){const S=A[2]*.85/b[0],cH=b[1]*S,cy=A[1]+cH*.12-cH/2;return ai('worn',src,A[0]-S/2,cy-S/2,S)}
@@ -717,6 +718,29 @@ function shopCard(k){const g=G(),inv=k.inv||[],eq=k.eq||{},en=S.lang==='en',gm=k
   else b='<button class="sm" data-a="gbuy" data-id="'+s.id+'"'+(gm<s.p?' disabled':'')+'>'+s.p+'💎</button>';
   return '<div class="scard'+(on?' on':'')+(has&&!on?' own':'')+'">'+(on?'<span class="sbadge">'+(en?'On':'Надето')+'</span>':has?'<span class="sbadge own">'+(en?'Yours':'Твоё')+'</span>':'')+'<button class="simg'+(s.bgi?' bgi':'')+'" '+(s.slot&&k.pet?'data-a="try" data-id="'+s.id+'"':'tabindex="-1"')+' aria-label="'+esc(s[S.lang]||s.ru)+'">'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<span>'+(s.e||'✨')+'</span>')+(s.slot&&k.pet&&!on?'<i class="try">👁 '+(en?'Try':'Примерить')+'</i>':'')+'</button><b>'+esc(s[S.lang]||s.ru)+'</b>'+(s.use?'<small>'+(en?'Saves your streak once (max 2)':'Спасает серию 1 раз (макс. 2)')+'</small>':'')+b+'</div>'};
  return '<h2>💎 '+g.shopH+' <span class="zc">'+gm+' 💎</span></h2>'+CATS.map(([c,t])=>{const it=SHOP.filter(s=>c==='use'?s.use:s.slot===c);return it.length?'<h4>'+t+'</h4><div class="sgrid">'+it.map(card).join('')+'</div>':''}).join('')}
+let AOV=null;
+function fitPet(kid){const k=S.kids.find(x=>x.id===kid);if(!k||!k.pet)return;const C=cur(k);if(!PIMG[C.t])return;const en=S.lang==='en',n=Math.max(0,Math.min(4,C.st))+1,eq=k.eq||{},im=x=>x&&shopItem(x)?(shopItem(x).img||''):'',def=(S.anch&&S.anch[C.t]&&S.anch[C.t][n])||(ANCH[C.t]||[])[n-1]||[100,50,60];
+ const E={hat:im(eq.hat)||'img/items/hat-cap.webp',face:im(eq.face)||'img/items/face-glasses.webp',neck:im(eq.neck)||'img/items/neck-bowtie.webp',fx:''};
+ let a=def.slice(),slot='hat';AOV={t:C.t,n,a};const full=a.length>=9,SL=[['hat',en?'Hat':'Шапка',0],['face',en?'Glasses':'Очки',3],['neck',en?'Neck':'Шея',6]].filter(z=>full||z[0]==='hat');
+ const o=document.createElement('div');o.className='zinfo fito';
+ const draw=()=>{AOV.a=a;o.querySelector('.fitp').innerHTML=charSVG(C.t,C.st,3,{eq:E});o.querySelectorAll('[data-sl]').forEach(b=>b.classList.toggle('on',b.dataset.sl===slot))};
+ o.innerHTML='<div class="zbox fitbox"><b>🎯 '+(en?'Fit items · ':'Настройка вещей · ')+esc(C.n||'')+' ('+(en?'stage ':'стадия ')+n+')</b><p class="note">'+(en?'Pick an item, then drag it on the picture or use the arrows.':'Выберите вещь, потом двигайте её пальцем на картинке или стрелками.')+'</p><section class="pet pimg"><div class="arch"><div class="petstage mood-3 fitp"></div></div></section>'+
+  '<div class="fitsl">'+SL.map(z=>'<button type="button" data-sl="'+z[0]+'">'+z[1]+'</button>').join('')+'</div>'+
+  '<div class="fitar"><button type="button" data-mv="0,-2">↑</button><button type="button" data-mv="-2,0">←</button><button type="button" data-mv="2,0">→</button><button type="button" data-mv="0,2">↓</button><button type="button" data-sz="-3">−</button><button type="button" data-sz="3">+</button></div>'+
+  '<div class="fitok"><button type="button" class="acc" data-fit="save">'+(en?'Save':'Сохранить')+'</button><button type="button" data-fit="reset">'+(en?'Default':'Как было')+'</button><button type="button" data-fit="close">'+(en?'Close':'Закрыть')+'</button></div><small>'+(en?'Saved for this animal at this stage — for every child.':'Сохраняется для этого зверька на этой стадии — у всех детей.')+'</small></div>';
+ document.body.append(o);draw();
+ const off=()=>SL.find(z=>z[0]===slot)[2];
+ o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  if(b.dataset.sl){slot=b.dataset.sl;draw()}
+  else if(b.dataset.mv){const [dx,dy]=b.dataset.mv.split(',').map(Number),i=off();a[i]+=dx;a[i+1]+=dy;draw()}
+  else if(b.dataset.sz){const i=off();a[i+2]=Math.max(10,a[i+2]+(+b.dataset.sz));draw()}
+  else if(b.dataset.fit==='reset'){a=((ANCH[C.t]||[])[n-1]||def).slice();draw()}
+  else if(b.dataset.fit==='close'){AOV=null;o.remove();render()}
+  else if(b.dataset.fit==='save'){const arr=a.map(v=>Math.round(v*10)/10),tt=C.t;AOV=null;o.remove();act(d=>{if(!d.parents[myId])return false;d.anch=d.anch||{};d.anch[tt]=d.anch[tt]||{};d.anch[tt][n]=arr},en?'Saved ✓':'Сохранено ✓')}});
+ let drag=null;const st=o.querySelector('.fitp');
+ st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};st.setPointerCapture(e.pointerId);e.preventDefault()});
+ st.addEventListener('pointermove',e=>{if(!drag)return;const r=st.getBoundingClientRect(),k2=200/r.width,i=off();a[i]+=(e.clientX-drag.x)*k2;a[i+1]+=(e.clientY-drag.y)*k2;drag={x:e.clientX,y:e.clientY};draw()});
+ st.addEventListener('pointerup',()=>drag=null);st.addEventListener('pointercancel',()=>drag=null)}
 function tryOn(k,id){const it=shopItem(id);if(!it||!it.slot||!k.pet)return;const C=cur(k),en=S.lang==='en',eq=Object.assign({},k.eq||{},{[it.slot]:id}),im=x=>x&&shopItem(x)?(shopItem(x).img||''):'',em=x=>x&&shopItem(x)?(shopItem(x).e||''):'',bgi=eq.bg&&shopItem(eq.bg)&&shopItem(eq.bg).bgi,sk=eq.skin&&shopItem(eq.skin)?' sk-'+shopItem(eq.skin).sk:'';
  const o=document.createElement('div');o.className='zinfo tryo';o.innerHTML='<div class="zbox"><section class="pet pimg'+(bgi?' hasbg':'')+sk+'"'+(bgi?' style="--petbg:url('+bgi+')"':'')+'><div class="arch" style="--archbg:'+(bgi?'url('+bgi+') center/cover':'none')+'"><div class="petstage mood-3">'+charSVG(C.t,C.st,3,{eq:PIMG[C.t]?{hat:im(eq.hat),face:im(eq.face),neck:im(eq.neck),fx:im(eq.fx)}:{hat:em(eq.hat),face:em(eq.face),fx:em(eq.fx)}})+'</div></div></section><b>'+esc(it[S.lang]||it.ru)+'</b><p>'+((k.inv||[]).includes(id)?(en?'You already have it.':'Это уже есть у тебя.'):(en?'Price: ':'Цена: ')+it.p+' 💎')+'</p><small>'+G().tap+'</small></div>';o.onclick=()=>o.remove();document.body.append(o)}
 // ---- celebrations ----
@@ -839,7 +863,7 @@ function render(){
  h+='<p class="note" style="margin-top:22px">'+w.hint+'</p>';TB.push(['rules',h]);h='';
  if(P){
   const pend=[];S.kids.forEach(x=>x.tasks.forEach(t=>{if(x.st[t.id]==='p')pend.push([x,t])}));
-  h+='<section class="parent"><h2>'+w.panel+'</h2>'+deedsParent()+'<h3>'+w.wait+'</h3><div class="list">'+(pend.length?pend.map(([x,t])=>'<div class="row pend"><p>'+esc(x.name)+': '+esc(tx(t.t))+'</p><span class="hb"><button class="ok sm" data-a="ok" data-k="'+x.id+'" data-id="'+t.id+'">'+w.approve+'</button><button class="ghost sm" data-a="no" data-k="'+x.id+'" data-id="'+t.id+'">'+w.reject+'</button></span></div>').join('')+(pend.length>1?'<button class="ok" data-a="okall">'+w.all+' ('+pend.length+')</button>':''):'<p class="note">'+w.none+'</p>')+'</div>';
+  h+='<section class="parent"><h2>'+w.panel+'</h2>'+deedsParent()+'<h3>🎯 '+(S.lang==='en'?'Fit items on pets':'Настроить вещи на питомцах')+'</h3><div class="fitk">'+S.kids.filter(x=>x.pet).map(x=>'<button class="ghost" data-a="fitpet" data-k="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>'+'<h3>'+w.wait+'</h3><div class="list">'+(pend.length?pend.map(([x,t])=>'<div class="row pend"><p>'+esc(x.name)+': '+esc(tx(t.t))+'</p><span class="hb"><button class="ok sm" data-a="ok" data-k="'+x.id+'" data-id="'+t.id+'">'+w.approve+'</button><button class="ghost sm" data-a="no" data-k="'+x.id+'" data-id="'+t.id+'">'+w.reject+'</button></span></div>').join('')+(pend.length>1?'<button class="ok" data-a="okall">'+w.all+' ('+pend.length+')</button>':''):'<p class="note">'+w.none+'</p>')+'</div>';
   h+='<h3>'+w.reqH+'</h3><div class="list">'+(S.req.length?S.req.map(q=>{const x=S.kids.find(z=>z.id===q.k),r=S.rewards.find(z=>z.id===q.r);if(!x||!r)return'';return '<div class="row pend"><p>'+esc(x.name)+': '+esc(tx(r.t))+'<small>'+r.c+' '+w.coins+' · '+x.coins+' '+w.coins+'</small></p><span class="hb"><button class="ok sm" data-a="rqok" data-id="'+q.id+'"'+(x.coins<r.c?' disabled':'')+'>'+w.give+'</button><button class="ghost sm" data-a="rqno" data-id="'+q.id+'">'+w.reject+'</button></span></div>'}).join(''):'<p class="note">'+w.none+'</p>')+'</div>';
   const kidOpts=S.kids.map(x=>'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+'</option>').join('');
   h+='<h3>🎁 '+(S.lang==='en'?'Give a bonus':'Дать бонус')+'</h3><p class="note">'+(S.lang==='en'?'Any amount you want. Counts in the weekly and monthly ranking.':'Любая сумма, какую хотите. Засчитывается в рейтинг недели и месяца.')+'</p><form data-f="gift"><select name="k">'+kidOpts+'</select><input name="t" placeholder="'+(S.lang==='en'?'Reason (optional)':'За что (необязательно)')+'"><input name="c" type="number" min="0" placeholder="🪙 '+(S.lang==='en'?'Coins':'Монеты')+'" aria-label="'+(S.lang==='en'?'Coins':'Монеты')+'"><input name="gm" type="number" min="0" placeholder="💎 '+(S.lang==='en'?'Gems':'Кристаллы')+'" aria-label="'+(S.lang==='en'?'Gems':'Кристаллы')+'"><button class="ok">'+(S.lang==='en'?'Give':'Дать')+'</button></form><form data-f="gegg"><select name="k">'+kidOpts+'</select><input name="t" placeholder="'+(S.lang==='en'?'For what merit':'За какую заслугу')+'" required><button class="acc">🥚 '+(S.lang==='en'?'Give a secret egg':'Подарить тайное яйцо')+'</button></form>';
@@ -876,6 +900,7 @@ document.addEventListener('click',e=>{
  else if(a==='deedok'){const c=Math.max(1,+b.dataset.c||10);act(d=>{if(!d.parents[myId])return false;const q=(d.deeds||[]).find(z=>z.id===id);if(!q||q.s)return false;const x=d.kids.find(z=>z.id===q.k);if(!x)return false;q.s='ok';q.c=c;const s0=snap(x);x.coins+=c;pts(x,c);log(d,x,'🤲 '+q.t,c);rec(d,x,'🤲 '+q.t,s0);return x.name+' +'+c},m=>{sCoin();confetti(60);return '🤲 '+m})}
  else if(a==='deedno')act(d=>{if(!d.parents[myId])return false;const q=(d.deeds||[]).find(z=>z.id===id);if(!q||q.s)return false;q.s='no'},'✕');
  else if(a==='ext')act(d=>{if(!d.parents[myId])return false;const x=K(d),t=x&&x.tasks.find(q=>q.id===id);if(!t||!t.ext||x.st[id]!=='ok')return false;if(!x.ex||x.ex.d!==today())x.ex={d:today(),m:{}};x.ex.m[id]=(x.ex.m[id]||0)+1;x.coins+=t.ext;pts(x,t.ext);log(d,x,'➕ 10 '+(S.lang==='en'?'min':'мин')+': '+tx(t.t),t.ext);return x.name+' +'+t.ext},m=>{sCoin();return '➕ '+m});
+ else if(a==='fitpet'){fitPet(b.dataset.k);return}
  else if(a==='cheatok')act(d=>{if(!d.parents[myId]||!d.cheat)return false;d.cheat.used=1},'🍕 ✓');
  else if(a==='kall'){const f=b.closest('form'),bs=[...f.querySelectorAll('input[name=kk]')],on=bs.every(b=>b.checked);bs.forEach(b=>b.checked=!on);return}
  else if(a==='sdo')act(d=>{const k=d.kids.find(q=>q.id===d.who[myId]);if(!k)return false;d.sst=d.sst||{};if(d.sst[id])return false;d.sst[id]={k:k.id,s:'p'}},()=>{petCheer();return w.sent});
