@@ -1,6 +1,6 @@
 // ---------- Herohood for every family: onboarding, invites, family switching ----------
 const HH=(()=>{
- const L=(ru,en)=>{const l=(S&&S.lang)||((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||'ru');return l==='en'?en:ru};
+ const L=(ru,en)=>{if(!S){const lc=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||'ru';const l=LANGS.includes(lc)?lc:(lc==='en'?'en':'ru');if(l==='ru')return ru;if(l==='en')return en;return (L10N[l]&&L10N[l][ru])||(l==='ar'?en:ru)}return TT(ru,en)};
  const COLS=['#ff5a36','#6c4cf5','#14a36b','#f59e0b','#0ea5e9','#ec4899'];
  const D15=[1,2,3,4,5];
  const PACKS={
@@ -22,7 +22,7 @@ const HH=(()=>{
   const row=i=>'<div class="hhk"><input name="kn'+i+'" maxlength="30" placeholder="'+L('Имя ребёнка','Child’s name')+'"><input name="ka'+i+'" type="number" min="3" max="18" placeholder="'+L('Возраст','Age')+'"></div>';
   shell('<h2>👋 '+L('Создадим вашу семью','Let’s set up your family')+'</h2><p class="note">'+L('Это займёт минуту. Всё можно поменять потом в панели родителя.','Takes a minute. You can change everything later in the parent panel.')+'</p>'+
    '<form data-hhf="wiz"><label>'+L('Название семьи','Family name')+'<input name="fn" maxlength="60" required placeholder="'+L('например: Семья Каримовых','e.g. The Karimov family')+'"></label>'+
-   '<label>'+L('Язык','Language')+'<select name="lang"><option value="ru">Русский</option><option value="en">English</option></select></label>'+
+   '<label>'+L('Язык','Language')+'<select name="lang">'+LANGS.map(l=>'<option value="'+l+'"'+(l===((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||'ru')?' selected':'')+'>'+LNAME[l]+'</option>').join('')+'</select></label>'+
    '<h3>'+L('Дети','Children')+'</h3><div class="hhks">'+[0,1,2].map(row).join('')+'</div><button type="button" class="ghost" data-a="hh-addrow">+ '+L('ещё ребёнок','another child')+'</button>'+
    '<h3>'+L('Какие дела нужны','Which tasks')+'</h3><div class="hhp">'+Object.entries(PACKS).map(([k,p])=>'<label class="kchk"><input type="checkbox" name="pk" value="'+k+'"'+(k==='islam'?'':' checked')+'><span>'+L(p.ru,p.en)+'</span></label>').join('')+'</div>'+
    '<h3>'+L('Правила','Rules')+'</h3><label class="kchk"><input type="radio" name="mode" value="strict" checked><span>'+L('Строго: за пропуск обязательных дел — штраф','Strict: missing required tasks costs coins')+'</span></label><label class="kchk"><input type="radio" name="mode" value="soft"><span>'+L('Мягко: без штрафов, только награды','Gentle: no fines, rewards only')+'</span></label>'+
@@ -33,7 +33,7 @@ const HH=(()=>{
   const v=Object.fromEntries(new FormData(fm)),packs=new FormData(fm).getAll('pk'),kids=[];let i=0;
   for(let n=0;n<8;n++){const nm=String(v['kn'+n]||'').trim();if(nm)kids.push(newKid(nm,v['ka'+n],i++,packs,v.mode!=='soft'))}
   if(!kids.length){toast(L('Добавьте хотя бы одного ребёнка','Add at least one child'));return}
-  const d={lang:v.lang==='en'?'en':'ru',day:today(),who:{},parents:{},req:[],kids,log:[],soft:v.mode==='soft'?1:0,
+  const d={lang:LANGS.includes(v.lang)?v.lang:'ru',day:today(),who:{},parents:{},req:[],kids,log:[],soft:v.mode==='soft'?1:0,
    rewards:[[100,'30 минут игр или телефона','30 min of games or phone'],[150,'Сам выбираю ужин','I choose dinner'],[300,'Прогулка с друзьями','Outing with friends'],[600,'Поход в кафе','Trip to a café']].map(([c,ru,en])=>({id:uid(),c,t:{ru,en}}))};
   const data=fix(d);shell('<p class="note">⏳</p>');
   try{const f=await rpc('hh_create',{fname:String(v.fn||'').trim()||'Herohood',data});try{localStorage.setItem('hh-fam',f)}catch(e){}await boot()}catch(e){fail(e)}}

@@ -65,6 +65,34 @@ R("else if(a==='cheatok')", "else if(a&&a.startsWith('hh-')){HH.click(a,b);retur
 # ---- version file next to the app
 s = s.replace("fetch('version.txt?t=", "fetch('version.txt?t=")
 
+# ---- 7 languages
+import json as _json
+src_list = _json.loads((ROOT / 'i18n' / 'source.json').read_text())
+L10N = {}
+for lang in ['uz', 'tg', 'kk', 'ky', 'ar']:
+    tr = _json.loads((ROOT / 'i18n' / (lang + '.json')).read_text())
+    assert len(tr) == len(src_list), lang
+    d = {}
+    for item, t in zip(src_list, tr):
+        ru = item['ru']
+        lead = ru[:len(ru) - len(ru.lstrip())]
+        trail = ru[len(ru.rstrip()):]
+        d[ru] = lead + t.strip() + trail
+    L10N[lang] = d
+rt = ("const LANGS=['uz','ru','en','tg','kk','ky','ar'],LNAME={uz:'O‘zbek',ru:'Русский',en:'English',tg:'Тоҷикӣ',kk:'Қазақ',ky:'Кыргыз',ar:'العربية'},LLOC={uz:'uz-UZ',tg:'tg-TJ',kk:'kk-KZ',ky:'ky-KG',ar:'ar'};\n"
+      "const L10N=" + _json.dumps(L10N, ensure_ascii=False) + ";\n"
+      "const LNG=()=>(typeof S!=='undefined'&&S&&S.lang)||'ru';\n"
+      "function TT(ru,en){const l=LNG();if(l==='ru')return ru;if(l==='en')return en;const d=L10N[l];return (d&&d[ru])||(l==='ar'?en:ru)}\n"
+      "function LOC(D){const l=LNG();if(D[l])return D[l];if(!L10N[l])return D.ru;const m=(r,e)=>typeof r==='string'?TT(r,typeof e==='string'?e:r):Array.isArray(r)?r.map((x,i)=>m(x,e&&e[i])):(r&&typeof r==='object')?Object.fromEntries(Object.keys(r).map(k=>[k,m(r[k],e&&e[k])])):r;const o=m(D.ru,D.en);if('loc' in D.ru)o.loc=LLOC[l];return D[l]=o}\n")
+R("const W=()=>I[(S&&S.lang)||'ru']||I.ru;", rt + "const W=()=>LOC(I);")
+R("const G=()=>GS[(S&&S.lang)||'ru']||GS.ru;", "const G=()=>LOC(GS);")
+R("const tx=t=>typeof t==='string'?t:((typeof S!=='undefined'&&S&&t[S.lang])||t.ru);", "const tx=t=>typeof t==='string'?t:((typeof S!=='undefined'&&S&&t[S.lang])||TT(t.ru,t.en||t.ru));")
+R("$('#lbtn').textContent=S.lang==='ru'?'EN':'RU';", "$('#lbtn').textContent=(S.lang||'ru').toUpperCase();")
+R("else if(a==='lang')act(d=>{d.lang=d.lang==='ru'?'en':'ru'});", "else if(a==='lang')act(d=>{d.lang=LANGS[(LANGS.indexOf(d.lang)+1)%LANGS.length]});")
+R("document.documentElement.lang=S.lang;", "document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';")
+s = re.sub(r"S\.lang==='en'\?'((?:[^'\\]|\\.)*)':'((?:[^'\\]|\\.)*)'", lambda m: "TT('%s','%s')" % (m.group(2), m.group(1)), s)
+s = re.sub(r"(?<![\w$])en0?\?'((?:[^'\\]|\\.)*)':'((?:[^'\\]|\\.)*)'", lambda m: "TT('%s','%s')" % (m.group(2), m.group(1)), s)
+
 out = ROOT / 'app' / 'index.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(s)
