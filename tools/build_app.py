@@ -84,6 +84,7 @@ rt = ("const LANGS=['uz','ru','en','tg','kk','ky','ar'],LNAME={uz:'O‘zbek',ru:
       "const LNG=()=>(typeof S!=='undefined'&&S&&S.lang)||'ru';\n"
       "function TT(ru,en){const l=LNG();if(l==='ru')return ru;if(l==='en')return en;const d=L10N[l];return (d&&d[ru])||(l==='ar'?en:ru)}\n"
       "function LOC(D){const l=LNG();if(D[l])return D[l];if(!L10N[l])return D.ru;const m=(r,e)=>typeof r==='string'?TT(r,typeof e==='string'?e:r):Array.isArray(r)?r.map((x,i)=>m(x,e&&e[i])):(r&&typeof r==='object')?Object.fromEntries(Object.keys(r).map(k=>[k,m(r[k],e&&e[k])])):r;const o=m(D.ru,D.en);if('loc' in D.ru)o.loc=LLOC[l];return D[l]=o}\n")
+R("function TT(ru,en){return (typeof S!=='undefined'&&S&&S.lang==='en')?en:ru}\n", "")
 R("const W=()=>I[(S&&S.lang)||'ru']||I.ru;", rt + "const W=()=>LOC(I);")
 R("const G=()=>GS[(S&&S.lang)||'ru']||GS.ru;", "const G=()=>LOC(GS);")
 R("const tx=t=>typeof t==='string'?t:((typeof S!=='undefined'&&S&&t[S.lang])||t.ru);", "const tx=t=>typeof t==='string'?t:((typeof S!=='undefined'&&S&&t[S.lang])||TT(t.ru,t.en||t.ru));")
