@@ -37,7 +37,7 @@ i = s.find(" const r=await sb.from('family').select('data,version').eq('id',CFG.
 j = s.find('\n', s.find("if(r.error)throw r.error;return r.data&&r.data.length>0}"))
 assert i > 0 and j > i
 body = s[i:j]
-s = s[:i] + " return await rpc('hh_get',{fam:CFG.fam})}\nasync function writeState(data,ver){\n if(LOCAL){try{localStorage.setItem('fq-local',JSON.stringify({data,version:ver+1}))}catch(e){}return true}\n return await rpc('hh_put',{fam:CFG.fam,data,ver})}" + s[j:]
+s = s[:i] + " const j=await rpc('hh_get',{fam:CFG.fam});window.HHPLAN=j&&j.plan;return j}\nasync function writeState(data,ver){\n if(LOCAL){try{localStorage.setItem('fq-local',JSON.stringify({data,version:ver+1}))}catch(e){}return true}\n return await rpc('hh_put',{fam:CFG.fam,data,ver})}" + s[j:]
 # the slice above swallowed the original writeState header; make sure only one remains
 assert s.count('async function writeState') == 1, s.count('async function writeState')
 R("if(!LOCAL){try{sb.channel('fam').on('postgres_changes',{event:'*',schema:'public',table:'family',filter:'id=eq.'+CFG.fam},p=>{if(p.new&&p.new.version>=VER){S=fix(p.new.data);VER=p.new.version;render()}}).subscribe()}catch(e){}\n setInterval(()=>{if(document.visibilityState==='visible')load()},30000)}",

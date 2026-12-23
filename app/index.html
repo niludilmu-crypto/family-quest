@@ -361,7 +361,7 @@ let sb=null,S=null,VER=0,netErr=false;
 
 async function fetchState(){
  if(LOCAL){let d=null;try{d=JSON.parse(localStorage.getItem('fq-local'))}catch(e){}return d||{data:null,version:0}}
- return await rpc('hh_get',{fam:CFG.fam})}
+ const j=await rpc('hh_get',{fam:CFG.fam});window.HHPLAN=j&&j.plan;return j}
 async function writeState(data,ver){
  if(LOCAL){try{localStorage.setItem('fq-local',JSON.stringify({data,version:ver+1}))}catch(e){}return true}
  return await rpc('hh_put',{fam:CFG.fam,data,ver})}
@@ -1025,15 +1025,16 @@ const HH=(()=>{
 
  function noRole(){return '<div class="center hhw"><h2>'+L('Почти готово','Almost there')+'</h2><p class="note">'+L('Попросите родителя прислать вам ссылку-приглашение из панели родителя, или введите код.','Ask a parent to send you an invite link from the parent panel, or enter the code.')+'</p><form data-hhf="join" class="hhrow"><input name="code" maxlength="20" placeholder="'+L('код','code')+'"><button class="acc">'+L('Войти','Join')+'</button></form><button class="ghost" data-a="hh-new">'+L('Создать свою семью','Create my own family')+'</button></div>'}
 
+ function trial(){const p=window.HHPLAN;if(!p)return '';if(p.paid_until&&new Date(p.paid_until)>new Date())return '<p class="note">⭐ '+L('Премиум до ','Premium until ')+new Date(p.paid_until).toLocaleDateString()+'</p>';const left=p.trial_until?Math.ceil((new Date(p.trial_until)-new Date())/864e5):0;return '<div class="row cheat"><p><b>'+(left>0?'🎁 '+L('Пробный период: осталось '+left+' дн.','Free trial: '+left+' day(s) left'):'⏳ '+L('Пробный период закончился','Free trial has ended'))+'</b><small>'+L('7 дней все функции бесплатно.','All features free for 7 days.')+'</small></p></div>'}
  function panel(){const cur=fams.find(f=>f.fam===CFG.fam);
-  return '<h3>👨‍👩‍👧 '+L('Семья и приглашения','Family and invites')+'</h3><div class="hhfam"><b>'+esc(cur?cur.name:'')+'</b>'+(fams.length>1?'<select data-hh="sw">'+fams.map(f=>'<option value="'+f.fam+'"'+(f.fam===CFG.fam?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select>':'')+'</div>'+
+  return trial()+'<h3>👨‍👩‍👧 '+L('Семья и приглашения','Family and invites')+'</h3><div class="hhfam"><b>'+esc(cur?cur.name:'')+'</b>'+(fams.length>1?'<select data-hh="sw">'+fams.map(f=>'<option value="'+f.fam+'"'+(f.fam===CFG.fam?' selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select>':'')+'</div>'+
    '<p class="note">'+L('Отправьте каждому ребёнку его личную ссылку. Он откроет её в Telegram и сразу попадёт в свой профиль.','Send each child their own link. They open it in Telegram and land in their profile.')+'</p><div class="fitk">'+
    S.kids.map(x=>'<button class="ghost" data-a="hh-inv" data-r="kid" data-k="'+x.id+'">🔗 '+esc(x.name)+'</button>').join('')+'<button class="ghost" data-a="hh-inv" data-r="parent">🔗 '+L('Второй родитель','Second parent')+'</button></div>'+
    '<form data-hhf="addkid" class="hhrow"><input name="n" maxlength="30" placeholder="'+L('Имя нового ребёнка','New child’s name')+'" required><input name="a" type="number" min="3" max="18" placeholder="'+L('Возраст','Age')+'" style="max-width:90px"><button class="ghost">+ '+L('Добавить','Add')+'</button></form>'+
    '<button class="ghost" data-a="hh-new" style="width:100%">+ '+L('Создать ещё одну семью','Create another family')+'</button>'}
 
  async function invite(role,kid){try{const c=await rpc('hh_invite_make',{fam:CFG.fam,role,kid:kid||null}),link='https://t.me/'+CFG.bot+'/'+CFG.app+'?startapp='+c,who=role==='kid'?(S.kids.find(x=>x.id===kid)||{}).name:L('второго родителя','the second parent');
-  const o=document.createElement('div');o.className='zinfo';o.innerHTML='<div class="zbox"><b>🔗 '+L('Ссылка для ','Link for ')+esc(who||'')+'</b><p class="note">'+L('Ссылка одноразовая и работает 14 дней.','Single use, valid for 14 days.')+'</p><input readonly value="'+esc(link)+'" style="width:100%"><p class="note">'+L('Код: ','Code: ')+'<b>'+c+'</b></p><div class="fitok"><button class="acc" data-x="share">'+L('Отправить в Telegram','Send in Telegram')+'</button><button data-x="copy">'+L('Копировать','Copy')+'</button><button data-x="close">'+L('Закрыть','Close')+'</button></div></div>';
+  const o=document.createElement('div');o.className='zinfo';o.innerHTML='<div class="zbox"><b>🔗 '+L('Ссылка для ','Link for ')+esc(who||'')+'</b><p class="note">'+L('Ссылка одноразовая и работает 7 дней.','Single use, valid for 7 days.')+'</p><input readonly value="'+esc(link)+'" style="width:100%"><p class="note">'+L('Код: ','Code: ')+'<b>'+c+'</b></p><div class="fitok"><button class="acc" data-x="share">'+L('Отправить в Telegram','Send in Telegram')+'</button><button data-x="copy">'+L('Копировать','Copy')+'</button><button data-x="close">'+L('Закрыть','Close')+'</button></div></div>';
   o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='close')o.remove();else if(b.dataset.x==='copy'){try{navigator.clipboard.writeText(link);toast('✓')}catch(_){}}else if(b.dataset.x==='share'){const u='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(L('Твоя ссылка в Herohood 🦸','Your Herohood link 🦸'));try{tg.openTelegramLink(u)}catch(_){location.href=u}}});document.body.append(o)}catch(e){toast(String(e.message||e))}}
 
  async function boot(){
