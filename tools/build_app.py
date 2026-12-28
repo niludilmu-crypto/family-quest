@@ -23,6 +23,7 @@ def R(a, b, count=1):
 # ---- paths: assets live one level up
 s = re.sub(r'(["\'(])img/', r'\1../img/', s)
 s = s.replace("url(img/", "url(../img/")
+s = s.replace("const LBASE='learn/'", "const LBASE='../learn/'")
 
 # ---- config
 R("const CFG={url:'https://alonxdmqitjyzbgpvdls.supabase.co',key:'sb_publishable_M0cCACjh7FqgpCoBUPOHBQ_SexQdnnE',fam:'main'};",
