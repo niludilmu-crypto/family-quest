@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-(function(){var V='2026-12-28c';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
+(function(){var V='2026-12-28e';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(t&&t!==V){var u=location.pathname+'?v='+encodeURIComponent(t)+location.hash;if(location.search.indexOf('v='+t)<0)location.replace(u)}}).catch(function(){})}catch(e){}}
 chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -890,7 +890,7 @@ function askPin(title,cb){$('#mt').textContent=title;$('#mi').value='';$('#mn').
 const UIC={tasks:'tab-tasks',shop:'tab-shop',rank:'tab-rank',rules:'tab-rules',parent:'tab-parent',g_s:'grp-study',g_r:'grp-prayer',g_h:'grp-home'};const uic=(k,e)=>UIC[k]?'<img class="uic" src="img/ui/'+UIC[k]+'.webp" alt="">':e;
 // ---------- lessons ----------
 const LBASE='learn/',LPASS=70,LX=15,LXMAX=3;
-const CRS={t6:['🏺','Tarix · 6-sinf'],j7:['🌍','Jahon tarixi · 7-sinf'],u7:['🏛','O‘zbekiston tarixi · 7-sinf'],satrw:['✍️','SAT Reading & Writing'],satm:['📐','SAT Math']};
+const CRS={t6:['🏺','Tarix · 6-sinf'],j7:['🌍','Jahon tarixi · 7-sinf'],u7:['🏛','O‘zbekiston tarixi · 7-sinf'],satrw:['✍️','SAT Reading & Writing'],satm:['📐','SAT Math'],ielts:['📝','IELTS Writing']};
 const LC={};
 function crs(c){const v=LC[c];if(v&&v!=='…')return v;if(!v){LC[c]='…';fetch(LBASE+c+'.json?t='+Math.floor(Date.now()/9e5),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{LC[c]=j&&j.les?j:{les:[]};if(S)render()}).catch(()=>{delete LC[c]})}return null}
 const lHas=L=>!!(L&&L.q&&L.q.length);
@@ -911,17 +911,20 @@ function learnTab(k,own,P){
   if(nx>=0){const L=C.les[nx];h+='<button class="lnext" data-a="lopen" data-k="'+k.id+'" data-c="'+c+'" data-i="'+nx+'"><span>▶</span><b>'+esc(L.n?L.n+' ':'')+esc(L.t)+'</b><small>'+TT('Следующий урок','Next lesson')+(L.p?' · 📖 '+TT('стр. ','p. ')+esc(L.p):'')+' · '+L.q.length+' '+TT('вопросов','questions')+'</small></button>'}
   else h+='<p class="note">'+(av.length?TT('Все готовые уроки пройдены! Новые скоро.','All ready lessons done! More coming soon.'):TT('Уроки скоро появятся.','Lessons coming soon.'))+'</p>';
   h+='<details class="lall"><summary>'+TT('Все уроки','All lessons')+'</summary><div class="list">'+C.les.map((L,i)=>{const r=lRes(k,L.id),has=lHas(L),ok=r&&r.b>=LPASS;return '<div class="row'+(ok?' done':'')+'"><p>'+esc(L.n?L.n+' ':'')+esc(L.t)+'<small>'+(r?(ok?'✓ ':'')+TT('лучший результат ','best ')+r.b+'%':has?L.q.length+' '+TT('вопросов','questions'):TT('скоро','soon'))+'</small></p>'+(has?'<button class="sm'+(r?' ghost':'')+'" data-a="lopen" data-k="'+k.id+'" data-c="'+c+'" data-i="'+i+'">'+(r?'↻':'▶')+'</button>':'')+'</div>'}).join('')+'</div></details></section>'});
- if(!(k.lc||[]).length)h+='<p class="note">'+TT('Предметы ещё не выбраны. Родитель может включить их в панели родителя.','No subjects yet. A parent can turn them on in the parent panel.')+'</p>';
+ h+=vocCard(k,own,P);
+ if(!(k.lc||[]).length&&!k.vu)h+='<p class="note">'+TT('Предметы ещё не выбраны. Родитель может включить их в панели родителя.','No subjects yet. A parent can turn them on in the parent panel.')+'</p>';
  if(P&&!own)h+='';
  return h}
 function learnSet(k){
- return '<h3>📚 '+TT('Уроки: ','Lessons: ')+esc(k.name)+'</h3><p class="note">'+TT('Отметьте предметы. Появится обязательное дело «Урок дня» (+30 🪙, если пропустить — штраф). «Начать с» — с какого урока начинать.','Tick the subjects. A required task “Lesson of the day” appears (+30 🪙, fined if skipped). “Start at” is the lesson to begin with.')+'</p><label class="note lchk">⏳ '+TT('Минут учёбы в день (тест откроется после): ','Study minutes per day (quiz opens after): ')+'<input type="number" min="0" max="240" step="5" data-lmin="1" value="'+(k.lmin||0)+'" style="width:80px"></label><div class="list">'+Object.entries(CRS).map(([c,M])=>{const on=(k.lc||[]).includes(c),C=on?crs(c):null;
+ return '<h3>📚 '+TT('Уроки: ','Lessons: ')+esc(k.name)+'</h3><p class="note">'+TT('Отметьте предметы. Появится обязательное дело «Урок дня» (+30 🪙, если пропустить — штраф). «Начать с» — с какого урока начинать.','Tick the subjects. A required task “Lesson of the day” appears (+30 🪙, fined if skipped). “Start at” is the lesson to begin with.')+'</p><label class="note lchk">🔤 '+TT('Словарь: ','Vocabulary: ')+'<select data-vb="1">'+Object.entries(VBK).map(([b,n])=>'<option value="'+b+'"'+((k.vb||'voc')===b?' selected':'')+'>'+n+'</option>').join('')+'</select> '+TT('пройдено юнитов (0 = выкл.): ','units covered (0 = off): ')+'<input type="number" min="0" max="60" data-vu="1" value="'+(k.vu||0)+'" style="width:70px"></label><label class="note lchk">⏳ '+TT('Минут учёбы в день (тест откроется после): ','Study minutes per day (quiz opens after): ')+'<input type="number" min="0" max="240" step="5" data-lmin="1" value="'+(k.lmin||0)+'" style="width:80px"></label><div class="list">'+Object.entries(CRS).map(([c,M])=>{const on=(k.lc||[]).includes(c),C=on?crs(c):null;
   return '<div class="row"><p><label class="lchk"><input type="checkbox" data-lc="'+c+'"'+(on?' checked':'')+'> '+M[0]+' '+esc(M[1])+'</label>'+(on&&C&&C.les.length?'<small>'+TT('Начать с: ','Start at: ')+'<select data-lp="'+c+'">'+C.les.map((L,i)=>'<option value="'+i+'"'+(i===((k.lp||{})[c]||0)?' selected':'')+'>'+esc(((L.n?L.n+' ':'')+L.t).slice(0,46))+(lHas(L)?'':' ⌛')+'</option>').join('')+'</select></small>':'')+'</p></div>'}).join('')+'</div>'}
 document.addEventListener('change',e=>{const el=e.target;if(!S||!el.dataset)return;
  if(el.dataset.lc){const c=el.dataset.lc,on=el.checked;act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===sel);if(!x)return false;x.lc=(x.lc||[]).filter(z=>z!==c);if(on)x.lc.push(c);const t=x.tasks.find(q=>q.lrn);if(x.lc.length&&!t)x.tasks.push(LTASK());if(!x.lc.length&&t)x.tasks=x.tasks.filter(q=>!q.lrn)},'📚 ✓')}
+ else if(el.dataset.vb){const v=el.value;act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===sel);if(!x)return false;x.vb=v},'🔤 ✓')}
+ else if(el.dataset.vu){const v=Math.max(0,Math.min(60,parseInt(el.value)||0));act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===sel);if(!x)return false;x.vu=v;const t=x.tasks.find(q=>q.voc);if(v&&!t)x.tasks.push(VTASK());if(!v&&t)x.tasks=x.tasks.filter(q=>!q.voc)},'🔤 ✓')}
  else if(el.dataset.lmin){const v=Math.max(0,Math.min(240,parseInt(el.value)||0));act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===sel);if(!x)return false;x.lmin=v},'⏳ ✓')}
  else if(el.dataset.lp){const c=el.dataset.lp,v=+el.value||0;act(d=>{if(!d.parents[myId])return false;const x=d.kids.find(q=>q.id===sel);if(!x)return false;x.lp=x.lp||{};x.lp[c]=v},'📚 ✓')}});
-let LQ=null;window.hhLQ=()=>LQ;
+let LQ=null;window.hhLQ=()=>LQ;window.hhVQ=()=>VQ;
 const lwords=t=>String(t||'').toLowerCase().replace(/\*\*|__/g,'').replace(/[‘’ʻʼ'`]/g,'').split(/[^a-zа-яё0-9]+/i).filter(w=>w.length>=4||/^\d+$/.test(w));
 const lSrc=L=>L.k&&L.k.length?L.k:(L.r||[]);
 function lKp(L,Q){const src=lSrc(L);if(Q.kp!=null&&src[Q.kp])return Q.kp;const ws=new Set(lwords(Q.q+' '+Q.o[Q.a]));let best=-1,bs=0;src.forEach((t,i)=>{let sc=0;lwords(t).forEach(w=>{if(ws.has(w))sc+=w.length>5?2:1});if(sc>bs){bs=sc;best=i}});return bs>=2?best:-1}
@@ -956,6 +959,48 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b
  else if(a==='pick'){if(LQ.pick>=0)return;LQ.pick=+b.dataset.v;const Q=L.q[LQ.ord[LQ.q]];if(LQ.pick===Q.a){LQ.ok++;try{sCoin()}catch(e){}}else LQ.wr.push(LQ.ord[LQ.q]);haptic()}
  else if(a==='next'){LQ.q++;LQ.pick=-1;if(LQ.q>=L.q.length){LQ.st=2;LQ.msg='';lSave(Math.round(LQ.ok/L.q.length*100))}}
  lDraw()});
+// ---------- vocab practice ----------
+const VBASE=LBASE,VC={},VBK={voc:'IELTS',a2:'A2 English'};
+function vocGet(b){b=VBK[b]?b:'voc';const v=VC[b];if(v&&v!=='…')return v;if(!v){VC[b]='…';fetch(VBASE+b+'.json?t='+Math.floor(Date.now()/9e5),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{VC[b]=j&&j.units?j:{units:[]};if(S)render()}).catch(()=>{delete VC[b]})}return null}
+const vWords=k=>{const V=vocGet(k.vb);if(!V)return [];const up=k.vu||0;return V.units.filter(u=>u.u<=up).flatMap(u=>u.w.map(w=>Object.assign({u:u.u},w)))};
+const vSec=k=>(k.vt&&k.vt.d===today())?k.vt.s:0;
+const VTASK=()=>({id:'voc',g:'s',t:{ru:'🔤 Словарный тест: 30 минут',en:'🔤 Vocabulary test: 30 minutes'},xp:15,c:25,m:1,voc:1,since:today()});
+function vocCard(k,own,P){if(!k.vu)return '';const ws=vWords(k),t=k.tasks.find(q=>q.voc),done=t&&k.st[t.id]==='ok',need=(k.vmin||30)*60,s=Math.min(vSec(k),need);
+ let h='<section class="lcrs"><h3>🔤 '+TT('Словарь ','Vocabulary ')+(VBK[k.vb]||VBK.voc)+TT(' · юниты 1–',' · units 1–')+k.vu+'</h3>';
+ if(!ws.length)return h+'<p class="note">'+TT('Слова скоро появятся.','Words are coming soon.')+'</p></section>';
+ h+='<div class="tbar"><i style="width:'+Math.round(s/need*100)+'%"></i></div><small class="note">'+(done?'✅ '+TT('Сегодня выполнено','Done for today'):'⏳ '+lmmss(s*1000)+' / '+lmmss(need*1000)+TT(' активной практики',' of active practice'))+' · '+ws.length+TT(' слов',' words')+'</small>';
+ if(own||P)h+='<button class="lnext" data-a="vopen" data-k="'+k.id+'"><span>▶</span><b>'+TT('Словарный тест','Vocabulary test')+'</b><small>'+TT('Раунды по 10 вопросов. Время идёт, пока ты отвечаешь.','Rounds of 10 questions. Time counts while you answer.')+'</small></button>';
+ return h+'</section>'}
+let VQ=null;
+function vPick(arr,n){const a=arr.slice(),o=[];while(a.length&&o.length<n)o.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return o}
+function vRound(){const k=S.kids.find(x=>x.id===VQ.kid),ws=vWords(k);if(ws.length<4)return [];const last=Math.max(...ws.map(w=>w.u));
+ const pool=[];VQ.redo.forEach(w=>pool.push(w));VQ.redo=[];
+ const N=Math.min(10,ws.length);let g=0;while(pool.length<N&&g++<500){const r=Math.random(),src=r<.4?ws.filter(w=>w.u===last):ws;const w=src[Math.floor(Math.random()*src.length)];if(!pool.some(p=>p.w===w.w))pool.push(w)}
+ return pool.slice(0,N).map(w=>{const types=['d2w','w2d'].concat(w.x?['gap','gap']:[]).concat(w.ru?['ru']:[]);const ty=types[Math.floor(Math.random()*types.length)],others=vPick(ws.filter(z=>z.w!==w.w),3);
+  const opts=vPick([w].concat(others),4);
+  if(ty==='w2d')return {w,q:TT('Что значит ','What does ')+'**'+w.w+'**'+TT(' ?',' mean?'),o:opts.map(z=>z.d),a:opts.indexOf(w)};
+  if(ty==='ru')return {w,q:TT('Как по-английски: ','English for: ')+'**'+w.ru+'**',o:opts.map(z=>z.w),a:opts.indexOf(w)};
+  if(ty==='gap')return {w,q:w.x.replace(/_{2,}/,'……'),o:opts.map(z=>z.w),a:opts.indexOf(w)};
+  return {w,q:'“'+w.d+'”',o:opts.map(z=>z.w),a:opts.indexOf(w)}})}
+let VTI=null;
+function vOpen(kid){VQ={kid,i:0,ok:0,pick:-1,redo:[],act:0,last:Date.now(),wr:0};VQ.qs=vRound();if(!VQ.qs.length)return;clearInterval(VTI);VTI=setInterval(()=>{if(!VQ)return;if(document.visibilityState==='visible'&&Date.now()-VQ.last<90000){VQ.act++;const e=document.getElementById('vtm');if(e)e.textContent=vClock()}},1000);vDraw();haptic()}
+function vClock(){const k=S.kids.find(x=>x.id===VQ.kid),need=(k.vmin||30)*60;return lmmss(Math.min(need,vSec(k)+VQ.act)*1000)+' / '+lmmss(need*1000)}
+function vClose(){vSave(true);clearInterval(VTI);VTI=null;VQ=null;document.querySelectorAll('.lov').forEach(x=>x.remove());document.body.classList.remove('lnos')}
+function vSave(fin){if(!VQ||!VQ.act)return;const kid=VQ.kid,add=VQ.act;VQ.act=0;if(isParent()||myKid()!==kid)return;
+ act(d=>{const x=d.kids.find(q=>q.id===kid);if(!x||d.who[myId]!==kid)return false;if(!x.vt||x.vt.d!==today())x.vt={d:today(),s:0};x.vt.s+=add;const t=x.tasks.find(q=>q.voc);if(t&&onDay(t)&&x.st[t.id]!=='ok'&&x.vt.s>=(x.vmin||30)*60){x.st[t.id]='ok';rewardX(d,x,t,'🔤 '+TT('Словарный тест','Vocabulary test'));return '+'+t.c+' 🪙'}return ''},m=>{if(m){sCoin();confetti(70)}return m?'🔤 '+m:''})}
+function vDraw(){let o=document.querySelector('.lov');if(!o){o=document.createElement('div');o.className='lov';document.body.append(o);document.body.classList.add('lnos')}
+ const Q=VQ.qs[VQ.i],ans=VQ.pick>=0;let h='<div class="lbox"><div class="ltop"><small>🔤 '+TT('Словарный тест','Vocabulary test')+' · ⏳ <b id="vtm">'+vClock()+'</b></small><button class="ghost sm" data-v="x">✕</button></div>';
+ if(VQ.i>=VQ.qs.length){h+='<div class="lres ok"><div class="lpct">'+VQ.ok+'/'+VQ.qs.length+'</div><p>'+TT('Раунд окончен. Ошибки вернутся в следующем раунде.','Round over. Missed words come back next round.')+'</p></div><div class="dbtn"><button class="acc" data-v="more">▶ '+TT('Следующий раунд','Next round')+'</button><button class="ghost" data-v="x">'+TT('Хватит','Stop')+'</button></div>'}
+ else{h+='<div class="lprog"><i style="width:'+Math.round(VQ.i/VQ.qs.length*100)+'%"></i></div><p class="lqn">'+(VQ.i+1)+' / '+VQ.qs.length+'</p><p class="lq">'+lmd(Q.q)+'</p><div class="lopts">'+Q.o.map((t,j)=>{let cl='lopt';if(ans)cl+=j===VQ.pick?(j===Q.a?' ok':' no'):' dim';return '<button class="'+cl+'" data-v="pick" data-j="'+j+'"'+(ans?' disabled':'')+'>'+lmd(t)+'</button>'}).join('')+'</div>';
+  if(ans)h+='<div class="lexp '+(VQ.pick===Q.a?'ok':'no')+'"><b>'+(VQ.pick===Q.a?TT('Верно! ','Correct! '):TT('Неверно. ','Not quite. '))+'</b>'+(VQ.pick===Q.a?'<b>'+esc(Q.w.w)+'</b>'+(Q.w.ru?' ('+esc(Q.w.ru)+')':'')+' — '+esc(Q.w.d):TT('Это слово вернётся позже — повтори юнит '+Q.w.u+'.','This word will come back later — review unit '+Q.w.u+'.'))+'</div><button class="acc lgo" data-v="next">'+TT('Дальше','Next')+'</button>'}
+ o.innerHTML=h+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!VQ)return;const a=b.dataset.v;VQ.last=Date.now();
+ if(a==='x'){vClose();return}
+ if(a==='pick'){if(VQ.pick>=0)return;VQ.pick=+b.dataset.j;const Q=VQ.qs[VQ.i];if(VQ.pick===Q.a){VQ.ok++;try{sCoin()}catch(e){}}else VQ.redo.push(Q.w);haptic()}
+ else if(a==='next'){VQ.i++;VQ.pick=-1;if(VQ.i>=VQ.qs.length)vSave()}
+ else if(a==='more'){VQ.qs=vRound();VQ.i=0;VQ.ok=0;VQ.pick=-1}
+ vDraw()});
+document.addEventListener('visibilitychange',()=>{if(VQ&&document.visibilityState!=='visible')vSave()});
 let curTab=(()=>{try{return localStorage.getItem('fq-tab')||''}catch(e){return ''}})();
 function render(){
  if(!S)return;const w=W();document.documentElement.lang=S.lang;
@@ -983,6 +1028,7 @@ function render(){
    else if(P)btn=(s==='p'?'<span class="hb"><button class="ok sm" data-a="ok" data-k="'+k.id+'" data-id="'+t.id+'">'+w.approve+'</button><button class="ghost sm" data-a="no" data-k="'+k.id+'" data-id="'+t.id+'">'+w.reject+'</button></span>':'<button class="ok sm" data-a="ok" data-k="'+k.id+'" data-id="'+t.id+'">✓</button>');
    else if(!own)btn=s==='p'?'<span class="pill" style="color:var(--ac)">…</span>':'';
    else btn=s==='p'?'<button class="chk wait" data-a="undo" data-id="'+t.id+'" title="'+w.pend+'" aria-label="'+w.pend+'">⏳</button>':'<button class="chk" data-a="do" data-id="'+t.id+'" aria-label="'+w.done+'"><i></i></button>';
+   if(t.voc&&own&&!P&&s!=='ok')btn='<button class="sm acc" data-a="tab" data-id="learn">🔤 '+TT('Начать','Start')+'</button>';
    if(t.lrn&&own&&!P&&s!=='ok')btn='<button class="sm acc" data-a="tab" data-id="learn" aria-label="📚">📚 '+TT('Начать','Start')+'</button>';
    if(locked)btn='<span class="chk lock" title="'+ptm+'">🔒</span>';
    if(lit)btn='<span class="hb"><button class="say" data-a="say" data-k="'+k.id+'" data-id="'+t.id+'" aria-label="🔊">🔊</button>'+btn+'</span>';
@@ -996,7 +1042,7 @@ function render(){
  TB.push(['shop',h]);h='';TB.push(['rank',prizeCard(P)+rankH]);
  const bo=B();h+='<h2>'+w.bonusesH+'</h2><div class="list">'+[[w.bPray,bo.pray],[w.bAll,bo.all],[w.bS7,bo.s7],[w.bS30,bo.s30]].concat(tiers().map(([p,c])=>[f(w.bGr,p),c])).filter(r=>r[1]>0).map(([l,c])=>'<div class="row"><p>'+esc(l)+'</p><span class="pill" style="color:var(--ok)">+'+c+' '+w.coins+'</span></div>').join('')+[[S.lang==='en'?'🌟 Clean week: not a single fine from Monday to Sunday':'🌟 Чистая неделя: ни одного штрафа с понедельника по воскресенье','+'+CLEAN_C+' '+w.coins+' +'+CLEAN_G+'💎'],[S.lang==='en'?'🌅 Morning start: Fajr + backpack ticked before 8:00 (school days)':'🌅 Утренний старт: Фаджр + рюкзак отмечены до 8:00 (в школьные дни)','+'+MORN_C+' '+w.coins],[S.lang==='en'?'📵 Phone-free week: no fine for games, phone or social media all week':'📵 Неделя без телефона: всю неделю ни одного штрафа за игры, телефон и соцсети','+'+NOPH_C+' '+w.coins+' +'+NOPH_G+'💎 + 📵'],[S.lang==='en'?'🤲 Good deed nobody asked for: tell Mum, she decides the reward':'🤲 Доброе дело без напоминания: расскажи маме, она решит награду',S.lang==='en'?'Mum decides':'решает мама'],[S.lang==='en'?'📵 Phone over 30 minutes: on top of the phone fine, every extra 10 minutes':'📵 Телефон дольше 30 минут: к штрафу за телефон каждые следующие 10 минут','−'+PH_X+' '+w.coins],[S.lang==='en'?'🍕 Team: all three have a clean week and all did the Saturday general cleaning':'🍕 Командный: у всех троих чистая неделя и все сделали генеральную уборку в субботу',S.lang==='en'?'cheat meal (delivery)':'читмил (доставка)']].map(([l,c])=>'<div class="row"><p>'+esc(l)+'</p><span class="pill" style="color:var(--ok)">'+c+'</span></div>').join('')+'</div>';
  h+='<h2>'+w.finesH+'</h2><p class="note">'+w.finesN+'</p><div class="list">'+S.fines.map(x=>'<div class="row"><p>'+esc(tx(x.t))+'</p><span class="pill" style="color:var(--ac)">−'+fc(x,k.id)+' '+w.coins+'</span></div>').join('')+'</div>';
- h+='<p class="note" style="margin-top:22px">'+w.hint+'</p>';TB.push(['rules',h]);h='';if((k.lc||[]).length)TB.push(['learn',learnTab(k,own,P)]);
+ h+='<p class="note" style="margin-top:22px">'+w.hint+'</p>';TB.push(['rules',h]);h='';if((k.lc||[]).length||k.vu)TB.push(['learn',learnTab(k,own,P)]);
  if(P){
   const pend=[];S.kids.forEach(x=>x.tasks.forEach(t=>{if(x.st[t.id]==='p')pend.push([x,t])}));
   h+='<section class="parent"><h2>'+w.panel+'</h2>'+deedsParent()+'<h3>🏆 '+(S.lang==='en'?'Prize of the month':'Приз месяца')+'</h3><div class="prizeset hhrow" style="display:flex;gap:6px;flex-wrap:wrap"><input name="pa" type="number" min="0" step="10000" value="'+((S.prize&&S.prize.a)||0)+'" placeholder="'+(S.lang==='en'?'Amount (0 = off)':'Сумма (0 = выкл.)')+'" style="flex:2"><input name="pc" value="'+esc((S.prize&&S.prize.cur)||'сум')+'" style="flex:1;max-width:80px"><input name="pm" type="number" min="0" max="100" value="'+((S.prize&&S.prize.min!=null)?S.prize.min:70)+'" title="%" style="max-width:70px"><button class="ghost" data-a="prizeset">'+(S.lang==='en'?'Save':'Сохранить')+'</button></div><p class="note">'+(S.lang==='en'?'Amount, currency, and the minimum % of required tasks needed to win. 0 turns the prize off.':'Сумма, валюта и минимальный % обязательных дел, чтобы получить приз. 0 — приз выключен.')+'</p>'+'<h3>🕌 '+TT('Время намазов','Prayer times')+'</h3><p class="note">'+TT('Время показывается рядом с каждым намазом (расчёт Muslim World League, аср по ханафитскому мазхабу). Замок: ребёнок не может отметить намаз раньше его времени.','Times appear next to each prayer (Muslim World League, Hanafi Asr). Lock: a child can’t tick a prayer before its time.')+'</p><div class="cityset" style="display:flex;gap:6px;flex-wrap:wrap"><select name="c" style="flex:2"><option value="">—</option>'+Object.entries(CITIES).map(([id,c])=>'<option value="'+id+'"'+(S.city===id?' selected':'')+'>'+(S.lang==='en'?c[1]:c[0])+'</option>').join('')+'</select><label class="kchk"><input type="checkbox" name="l"'+(S.plock?' checked':'')+'><span>🔒</span></label><button class="ghost" data-a="cityset">'+TT('Сохранить','Save')+'</button></div>'+(PT()?'<p class="note">'+Object.entries(PT()).map(([k2,v])=>({fajr:'Фаджр',sunrise:'☀️',dhuhr:'Зухр',asr:'Аср',maghrib:'Магриб',isha:'Иша'})[k2]+' '+v).join(' · ')+'</p>':'')+'<h3>💰 '+TT('Копилка в настоящих деньгах','Savings in real money')+'</h3><p class="note">'+TT('Сколько сумов стоит 1 монета. Дети откладывают монеты на настоящую вещь, вы покупаете её, когда цель достигнута. 0 — выключено.','How much 1 coin is worth. Children save coins for a real thing; you buy it when the goal is reached. 0 = off.')+'</p><div class="rateset" style="display:flex;gap:6px"><input name="r" type="number" min="0" step="10" value="'+(S.rate||0)+'" style="flex:1"><button class="ghost" data-a="rateset">'+TT('Сохранить','Save')+'</button></div>'+'<h3>👶 '+TT('Режим по возрасту','Age mode')+'</h3><p class="note">'+TT('Малыш (до 9): крупно, озвучка дел. Подросток (14+): спокойный вид. Нажмите, чтобы сменить.','Little (under 9): big text, tasks read aloud. Teen (14+): calmer look. Tap to change.')+'</p><div class="fitk">'+S.kids.map(x=>'<button class="ghost" data-a="kmode" data-k="'+x.id+'">'+esc(x.name)+': '+({auto:TT('авто','auto')+' ('+({little:TT('малыш','little'),std:TT('обычный','standard'),teen:TT('подросток','teen')})[kMode(x)]+')',little:TT('малыш','little'),std:TT('обычный','standard'),teen:TT('подросток','teen')})[x.mode||'auto']+'</button>').join('')+'</div>'+'<h3>🎯 '+(S.lang==='en'?'Fit items on pets':'Настроить вещи на питомцах')+'</h3><div class="fitk">'+S.kids.filter(x=>x.pet).map(x=>'<button class="ghost" data-a="fitpet" data-k="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>'+'<h3>'+w.wait+'</h3><div class="list">'+(pend.length?pend.map(([x,t])=>'<div class="row pend"><p>'+esc(x.name)+': '+esc(tx(t.t))+'</p><span class="hb"><button class="ok sm" data-a="ok" data-k="'+x.id+'" data-id="'+t.id+'">'+w.approve+'</button><button class="ghost sm" data-a="no" data-k="'+x.id+'" data-id="'+t.id+'">'+w.reject+'</button></span></div>').join('')+(pend.length>1?'<button class="ok" data-a="okall">'+w.all+' ('+pend.length+')</button>':''):'<p class="note">'+w.none+'</p>')+'</div>';
@@ -1025,7 +1071,7 @@ function render(){
  }
  const pendN=P?S.kids.reduce((a,x)=>a+x.tasks.filter(t=>x.st[t.id]==='p').length,0)+Object.values(S.sst||{}).filter(z=>z.s==='p').length+S.req.length:0;
  const TABS=[['home','🏠',S.lang==='en'?'Home':'Главная'],['tasks','✅',S.lang==='en'?'Tasks':'Дела'],['shop','🛍',S.lang==='en'?'Shop':'Магазин'],['rank','🏆',S.lang==='en'?'Ranking':'Рейтинг'],['rules','📜',S.lang==='en'?'Rules':'Правила']].filter(x=>!(x[0]==='rules'&&!P&&kMode(S.kids.find(z=>z.id===myKid()))==='little')).concat(P?[['parent','👨‍👩‍👦',S.lang==='en'?'Parent':'Родитель']]:[]);
- if((k.lc||[]).length)TABS.splice(2,0,['learn','📚',TT('Уроки','Lessons')]);
+ if((k.lc||[]).length||k.vu)TABS.splice(2,0,['learn','📚',TT('Уроки','Lessons')]);
  if(!TABS.some(t=>t[0]===curTab))curTab=P?'parent':'home';
  h=hh+TB.map(([id,c])=>'<div class="tabp'+(id===curTab?' on':'')+'" data-tabp="'+id+'">'+c+'</div>').join('')+'<nav class="tabbar">'+TABS.map(([id,e,l])=>'<button class="'+(id===curTab?'on':'')+'" data-a="tab" data-id="'+id+'"><span>'+uic(id,e)+'</span><small>'+l+'</small>'+(id==='parent'&&pendN?'<b class="tbn">'+pendN+'</b>':'')+(id==='tasks'&&!P&&own?'<b class="tbn ok">'+(TD(k).length-TD(k).filter(t=>k.st[t.id]==='ok').length||'✓')+'</b>':'')+'</button>').join('')+'</nav>';
  $('#app').innerHTML=h;document.body.dataset.mode=kMode(S.kids.find(x=>x.id===myKid())||S.kids[0]||null)||'std';celebrateMine();bdayFx();const mk=S.kids.find(x=>x.id===myKid());if(mk&&!isParent()&&S.tutor!==0&&(mk.xp||0)<300)setTimeout(()=>tutor(mk),600)}
@@ -1035,6 +1081,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||!S)return;const a=b.dataset.a,id=b.dataset.id,w=W();
  const K=d=>d.kids.find(q=>q.id===(b.dataset.k||sel));
  if(a==='sel'){sel=id;render();window.scrollTo(0,0)}
+ else if(a==='vopen'){vOpen(b.dataset.k);return}
  else if(a==='lopen'){lOpen(b.dataset.k,b.dataset.c,+b.dataset.i);return}
  else if(a==='deedok'){const c=Math.max(1,+b.dataset.c||10);act(d=>{if(!d.parents[myId])return false;const q=(d.deeds||[]).find(z=>z.id===id);if(!q||q.s)return false;const x=d.kids.find(z=>z.id===q.k);if(!x)return false;q.s='ok';q.c=c;const s0=snap(x);x.coins+=c;pts(x,c);log(d,x,'🤲 '+q.t,c);rec(d,x,'🤲 '+q.t,s0);return x.name+' +'+c},m=>{sCoin();confetti(60);return '🤲 '+m})}
  else if(a==='deedno')act(d=>{if(!d.parents[myId])return false;const q=(d.deeds||[]).find(z=>z.id===id);if(!q||q.s)return false;q.s='no'},'✕');
